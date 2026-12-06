@@ -57,6 +57,15 @@ Las notas aceptan la sintaxis de la comunidad `@categoria/archivo.png@`, por eje
 
 En las estrategias de esta carpeta preferimos **texto en español sin íconos**.
 
+## Importar desde un link
+
+La web acepta una estrategia dentro de un link: `https://aoe2overlay.sitemaster.com.ar/estrategias/importar#bo=<payload>`. La muestra sin guardar nada, y con **Editar y publicar** la pasa al editor (si hace falta iniciar sesión, la estrategia espera en la pestaña).
+
+- `<payload>` es `1.` + base64url del JSON comprimido con `deflate-raw` (`CompressionStream` en el navegador). El `1` es la versión del formato.
+- Va en el fragmento (`#`) para que no llegue al servidor ni a los logs.
+- Se valida con el mismo esquema que el resto; descomprimido no puede pasar los 256 KB.
+- Lo usa [AoE2 Replays](https://github.com/sk8erlucas/aoe2-replays) para mandar la apertura sacada de una partida (pestaña **Build order** del visor). Código en [`apps/web/src/lib/transfer.ts`](../apps/web/src/lib/transfer.ts).
+
 ## Reglas para aportar
 
 - Nombre de archivo en kebab-case: `fast-castle-boom.json`.
