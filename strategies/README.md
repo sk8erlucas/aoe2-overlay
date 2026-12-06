@@ -53,7 +53,7 @@ Si un paso no trae `time`, se simula un centro urbano que no para nunca:
 - Cada avance de edad: Feudal 130 s, Castillos 160 s, Imperial 190 s. Mientras tanto no salen aldeanos.
 - Los bonus de civ: persas (el centro urbano trabaja 5/10/15/20 % más rápido), malayos (avanzan 66 % más rápido), bengalíes (2 aldeanos por edad), godos, vikingos, vietnamitas, bizantinos y portugueses (tecnologías). En una estrategia genérica se usa la civ elegida en el overlay.
 
-El primer paso de una edad se muestra al **empezar a avanzar**. Si es para cuando ya llegaste, empezá la nota con "En Feudal: …" (o "En Castillos", "In Feudal"…); también se entiende así si el paso suma aldeanos. Entre paso y paso hay al menos 15 s de juego, para que los que solo mueven aldeanos se lleguen a leer.
+El primer paso de una edad se muestra al **empezar a avanzar**. Si es para cuando ya llegaste, empezá la nota con "En Feudal: …" (o "En Castillos", "In Feudal"…); también se entiende así si el paso suma aldeanos. Entre paso y paso hay al menos 15 s de juego, para que los que solo mueven aldeanos se lleguen a leer (por eso el de "mientras avanzás" puede aparecer unos segundos después del clic).
 
 No se tienen en cuenta los centros urbanos extra ni las esperas por falta de recursos: en esos casos conviene cargar `time`.
 

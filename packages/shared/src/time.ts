@@ -121,6 +121,9 @@ export const MIN_STEP_SECONDS = 15;
  *
  * El primer paso de una edad ocurre mientras se avanza, salvo que la nota diga lo contrario
  * ("En Feudal…") o que sume aldeanos (no se pueden entrenar durante el avance).
+ *
+ * `MIN_STEP_SECONDS` tiene prioridad sobre todo lo anterior, también sobre el clic de avance: si
+ * no, el paso previo (que suele ser el que dice "avanzar a Feudal") no se llegaría a ver.
  */
 export function estimateStepTimes(steps: readonly Step[], civ?: string): number[] {
   const bonus = Object.entries(CIV_TIMING).find(([name]) => civ && sameName(name, civ))?.[1] ?? {};
@@ -132,13 +135,15 @@ export function estimateStepTimes(steps: readonly Step[], civ?: string): number[
   let age = 1;
   /** Momento en que el centro urbano queda libre (final del paso anterior). */
   let free = 0;
-  /** Momento en que se llegó (o se va a llegar) a la edad actual. */
-  let ageReachedAt = 0;
+  /** Llegada a la edad, solo si el paso anterior fue el del avance. */
+  let pendingArrival: number | undefined;
 
   for (const step of steps) {
     const marker = step.notes[0] ?? "";
     const previousEnd = free;
     const end = explicitTime(step);
+    const arrival = pendingArrival;
+    pendingArrival = undefined;
     let start = free;
 
     if (step.age > age) {
@@ -152,11 +157,11 @@ export function estimateStepTimes(steps: readonly Step[], civ?: string): number[
         age += 1;
         villagers += bonus.villagersPerAge ?? 0;
       }
-      ageReachedAt = free;
-      if (!advancing) start = free;
-    } else if (age > 1 && AGE_REACHED.test(marker)) {
-      // Aunque el paso anterior haya dejado aldeanos en cola, este empieza al llegar.
-      start = Math.min(free, ageReachedAt);
+      if (advancing) pendingArrival = free;
+      else start = free;
+    } else if (arrival !== undefined && AGE_REACHED.test(marker)) {
+      // Aunque el paso del avance haya dejado aldeanos en cola, este empieza al llegar.
+      start = Math.min(free, arrival);
     }
 
     const created = Math.max(0, step.villager_count - villagers);
@@ -170,7 +175,7 @@ export function estimateStepTimes(steps: readonly Step[], civ?: string): number[
     if (end !== undefined) {
       // Con hora propia manda la hora: la edad pudo haber llegado antes de lo estimado.
       free = end;
-      ageReachedAt = Math.min(ageReachedAt, end);
+      if (pendingArrival !== undefined) pendingArrival = Math.min(pendingArrival, end);
       if (start >= end) start = previousEnd;
     }
 
@@ -182,8 +187,10 @@ export function estimateStepTimes(steps: readonly Step[], civ?: string): number[
 }
 
 function mentions(note: string, pattern: RegExp): boolean {
-  const match = pattern.exec(note);
-  return match !== null && !NEGATION.test(note.slice(0, match.index));
+  // Sin la carpeta del ícono ("@town_center/LoomDE.png@"), que alejaría la negación.
+  const text = note.replace(/@[^@\s/]+\//g, "@");
+  const match = pattern.exec(text);
+  return match !== null && !NEGATION.test(text.slice(0, match.index));
 }
 
 export interface StepPosition {

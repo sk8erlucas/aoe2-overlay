@@ -83,6 +83,21 @@ describe("estimateStepTimes", () => {
     ]);
   });
 
+  it('un "En Feudal" posterior no vuelve a la hora de llegada', () => {
+    const steps = [
+      step(20),
+      noted(20, 2, "While advancing"),
+      step(24, 2),
+      noted(24, 2, "In Feudal: build a stable"),
+      step(25, 2),
+    ];
+    expect(estimateStepTimes(steps)).toEqual([0, 425, 555, 655, 670]);
+  });
+
+  it("el mínimo entre pasos tiene prioridad sobre el clic de avance", () => {
+    expect(estimateStepTimes([step(20), step(20), step(20, 2)])).toEqual([0, 425, 440]);
+  });
+
   it("sin marca: si suma aldeanos es al llegar; si no, durante el avance", () => {
     expect(estimateStepTimes([step(20), step(24, 2)])).toEqual([0, 555]);
     expect(estimateStepTimes([step(20), step(20, 2), step(24, 2)])).toEqual([0, 425, 555]);
@@ -101,6 +116,8 @@ describe("estimateStepTimes", () => {
     ]);
     expect(estimateStepTimes([noted(6, 1, "Avanzar sin telar"), step(7)])).toEqual([0, 75]);
     expect(estimateStepTimes([noted(6, 1, "Don't research loom"), step(7)])).toEqual([0, 75]);
+    const skipIcon = noted(6, 1, "Don't research @town_center/LoomDE.png@");
+    expect(estimateStepTimes([skipIcon, step(7)])).toEqual([0, 75]);
   });
 
   it("los pasos sin aldeanos nuevos se ven 15 s sin atrasar al resto", () => {
