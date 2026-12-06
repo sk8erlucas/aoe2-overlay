@@ -2,7 +2,7 @@
 
 import { DIFFICULTIES, MAP_TYPES, POSITIONS, strategySchema } from "@age-overlay/shared";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { downloadJson } from "@/components/StrategyActions";
 import { StepTimeline } from "@/components/StepTimeline";
 import { api, errorMessage } from "@/lib/api";
@@ -16,6 +16,7 @@ import {
 } from "@/lib/labels";
 import type { StrategyDetail, Visibility } from "@/lib/types";
 import { ChipSelect } from "./ChipSelect";
+import { takeImported } from "./imported";
 import {
   emptyForm,
   emptyStep,
@@ -44,9 +45,11 @@ interface Props {
   /** Fork: arranca con una copia de esta estrategia y la guarda como "basada en". */
   basedOn?: StrategyDetail;
   authorName: string;
+  /** Arranca con la estrategia que dejó `/estrategias/importar` (si sigue ahí). */
+  imported?: boolean;
 }
 
-export function StrategyEditor({ existing, basedOn, authorName }: Props) {
+export function StrategyEditor({ existing, basedOn, authorName, imported }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<EditorForm>(() =>
     existing
@@ -68,6 +71,13 @@ export function StrategyEditor({ existing, basedOn, authorName }: Props) {
   const [saving, setSaving] = useState(false);
   const [importText, setImportText] = useState<string | null>(null);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
+
+  // sessionStorage solo existe en el navegador: se lee después de montar.
+  useEffect(() => {
+    if (!imported) return;
+    const s = takeImported();
+    if (s) setForm(fromStrategy(s, "public"));
+  }, [imported]);
 
   const set = <K extends keyof EditorForm>(key: K, value: EditorForm[K]) =>
     setForm((f) => ({ ...f, [key]: value }));

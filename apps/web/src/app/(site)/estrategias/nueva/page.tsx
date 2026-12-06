@@ -6,16 +6,23 @@ import type { StrategyDetail } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Crear estrategia" };
 
-type Props = { searchParams: Promise<{ "basada-en"?: string }> };
+type Props = { searchParams: Promise<{ "basada-en"?: string; importada?: string }> };
 
-/** `/estrategias/nueva?basada-en=<slug>` arranca con una copia de esa estrategia (fork). */
+/**
+ * `/estrategias/nueva?basada-en=<slug>` arranca con una copia de esa estrategia (fork);
+ * `?importada=1`, con la que llegó en un link a `/estrategias/importar`.
+ */
 export default async function NewStrategyPage({ searchParams }: Props) {
-  const base = (await searchParams)["basada-en"];
+  const params = await searchParams;
+  const base = params["basada-en"];
+  const imported = !base && params.importada === "1";
   const me = await getMe();
   if (!me) {
     const next = base
       ? `/estrategias/nueva?basada-en=${encodeURIComponent(base)}`
-      : "/estrategias/nueva";
+      : imported
+        ? "/estrategias/nueva?importada=1"
+        : "/estrategias/nueva";
     redirect(`/ingresar?next=${encodeURIComponent(next)}`);
   }
   const basedOn = base
@@ -34,7 +41,7 @@ export default async function NewStrategyPage({ searchParams }: Props) {
           nombre y muestra el link a la original.
         </p>
       )}
-      <StrategyEditor authorName={me.name} basedOn={basedOn} />
+      <StrategyEditor authorName={me.name} basedOn={basedOn} imported={imported} />
     </div>
   );
 }
