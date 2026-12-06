@@ -8,7 +8,7 @@ Lo mínimo para estar tranquilo de que funciona en una PC real. El resto de la [
 
 - [ ] **Prueba en partida:** instalar la última versión desde la web y jugar una partida. Revisar que los clics pasen al juego, que `Ctrl+Alt+P` y `Ctrl+Alt+O` funcionen sin perder el foco y que el reloj coincida con el del juego
 - [ ] **Detección automática:** buscar tu perfil en Ajustes, empezar una partida y confirmar que elige civs y estrategia y arranca el reloj. Al terminar, con sesión iniciada, ver que el winrate sume en la web
-- [ ] **Actualización:** con la 0.4.0 instalada, confirmar que ofrece la 0.4.1 y que se instala sola
+- [ ] **Actualización:** con la 0.4.1 instalada, confirmar que ofrece la 0.4.2 y que se instala sola
 - [ ] **Defender:** subir el `.exe` de la última versión en [microsoft.com/wdsi/filesubmission](https://www.microsoft.com/wdsi/filesubmission) como _Software developer_
 - [ ] **Base de datos:** activar los backups automáticos (Dokploy → base → Backups) y obligar SSL en las conexiones externas (`hostssl` en `pg_hba.conf`)
 - [x] **Estrategias:** importación de Build Order Guide publicada el 2026-11-23 (58 estrategias; el catálogo quedó en 67 públicas)

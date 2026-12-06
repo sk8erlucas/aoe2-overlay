@@ -5,6 +5,7 @@ import {
   formatClock,
   populationOf,
   suggest,
+  timingCiv,
   type Position,
 } from "@age-overlay/shared";
 import { Fragment, useMemo, useState } from "react";
@@ -41,9 +42,12 @@ function timeAgo(iso: string, t: T): string {
 }
 
 /** Lista completa de pasos de una estrategia, para mirarla antes de jugar. */
-function StrategyPreview({ strategy }: { strategy: LoadedStrategy }) {
+function StrategyPreview({ strategy, civ }: { strategy: LoadedStrategy; civ?: string }) {
   const t = useT();
-  const times = useMemo(() => estimateStepTimes(strategy.build_order), [strategy]);
+  const times = useMemo(
+    () => estimateStepTimes(strategy.build_order, timingCiv(strategy, civ)),
+    [strategy, civ],
+  );
   return (
     <ol className="preview">
       {strategy.build_order.map((step, i) => (
@@ -268,7 +272,7 @@ export function SetupView({
               >
                 ▶
               </button>
-              {previewId === s.id && <StrategyPreview strategy={s} />}
+              {previewId === s.id && <StrategyPreview strategy={s} civ={selection.civ} />}
             </li>
           ))}
         </ul>

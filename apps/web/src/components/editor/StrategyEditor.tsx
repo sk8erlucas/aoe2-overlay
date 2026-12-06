@@ -196,7 +196,7 @@ export function StrategyEditor({ existing, basedOn, authorName, imported }: Prop
 
       {tab === "preview" ? (
         preview.ok ? (
-          <StepTimeline steps={preview.strategy.build_order} />
+          <StepTimeline strategy={preview.strategy} />
         ) : (
           <p className="card p-4 text-sm text-ink/70">
             Completá los datos obligatorios para ver la vista previa.
@@ -374,8 +374,11 @@ export function StrategyEditor({ existing, basedOn, authorName, imported }: Prop
                       ))}
                     </select>
                   </label>
-                  <label className="w-24 text-xs">
-                    <span className="label text-ink/60">Tiempo</span>
+                  <label
+                    className="w-24 text-xs"
+                    title="Tiempo de juego en que termina el paso (m:ss). Vacío: se estima."
+                  >
+                    <span className="label text-ink/60">Termina</span>
                     <input
                       className="field mt-1"
                       placeholder="auto"

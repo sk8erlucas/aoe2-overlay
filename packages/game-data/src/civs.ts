@@ -25,6 +25,7 @@ export const CIVS = [
   { id: "celts", name: { en: "Celts", es: "Celtas" } },
   { id: "chinese", name: { en: "Chinese", es: "Chinos" } },
   { id: "cumans", name: { en: "Cumans", es: "Cumanos" } },
+  { id: "danes", name: { en: "Danes", es: "Daneses" } },
   { id: "dravidians", name: { en: "Dravidians", es: "Drávidas" } },
   { id: "ethiopians", name: { en: "Ethiopians", es: "Etíopes" } },
   { id: "franks", name: { en: "Franks", es: "Francos" } },
