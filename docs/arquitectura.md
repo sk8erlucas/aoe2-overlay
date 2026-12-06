@@ -42,7 +42,8 @@ age_overlay/
   - Extensiones: `maps?`, `map_types?`, `vs_civilizations?`, `positions?`, `difficulty?`, `tags?`
 - **Step**: `{ villager_count, age (1-4), time?, resources: { wood, food, gold, stone, builder? }, notes[] }`
   - Los pasos se indexan por **cantidad de aldeanos**, no por tiempo.
-  - Si falta `time`, se estima con `estimateStepTimes`: 25 s por aldeano desde los 3 iniciales, más los avances de edad (130/160/190 s).
+  - `villager_count` y `time` describen el **final** del paso (como en RTS Overlay); el overlay lo muestra desde que **empieza**, o sea, cuando termina el anterior.
+  - Si falta `time`, `estimateStepTimes` simula el centro urbano: aldeanos, tecnologías, avances de edad y bonus de civ ([detalle](../strategies/README.md#cómo-se-calcula-el-tiempo-de-cada-paso)).
   - Los tiempos están en **segundos de juego**. Conversión: `tiempoReal = tiempoJuego / velocidad`.
   - Las `notes` aceptan íconos `@categoria/archivo.png@`. Se muestran como texto mientras no haya un set de íconos propio (ver "Pendiente" abajo).
 - **Tabla `strategies`:** guarda el JSON completo (`jsonb`) más columnas derivadas para filtrar: slug, authorId, civs[], maps[], map_types[], positions[], votes, visibility, verified, createdAt y updatedAt.

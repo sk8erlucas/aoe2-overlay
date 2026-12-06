@@ -3,7 +3,8 @@ import {
   formatClock,
   parseNote,
   populationOf,
-  type Step,
+  timingCiv,
+  type Strategy,
 } from "@age-overlay/shared";
 import { AGE_LABELS } from "@/lib/labels";
 
@@ -32,8 +33,13 @@ export function Note({ text }: { text: string }) {
 }
 
 /** Pasos de la estrategia con el tiempo estimado (el mismo cálculo que usa el overlay). */
-export function StepTimeline({ steps }: { steps: Step[] }) {
-  const times = estimateStepTimes(steps);
+export function StepTimeline({
+  strategy,
+}: {
+  strategy: Pick<Strategy, "civilization" | "build_order">;
+}) {
+  const steps = strategy.build_order;
+  const times = estimateStepTimes(steps, timingCiv(strategy));
   let lastAge = 0;
 
   return (
@@ -51,7 +57,7 @@ export function StepTimeline({ steps }: { steps: Step[] }) {
               <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <span
                   className="font-display text-xl text-red tabular-nums"
-                  title="Tiempo de juego estimado"
+                  title="Tiempo de juego en que empieza el paso"
                 >
                   {formatClock(times[i] ?? 0)}
                 </span>

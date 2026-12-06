@@ -109,7 +109,7 @@ export function ImportFromLink() {
           </button>
         </div>
       </section>
-      <StepTimeline steps={s.build_order} />
+      <StepTimeline strategy={s} />
     </div>
   );
 }

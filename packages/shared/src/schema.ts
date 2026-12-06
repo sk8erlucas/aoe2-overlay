@@ -40,7 +40,7 @@ export type Resources = z.infer<typeof resourcesSchema>;
 export const stepSchema = z.object({
   villager_count: count,
   age: z.number().int().min(1).max(4),
-  /** Tiempo de juego del paso, en segundos o "m:ss". Si falta, se estima. */
+  /** Tiempo de juego en que TERMINA el paso, en segundos o "m:ss". Si falta, se estima. */
   time: z.union([z.number().min(0), z.string().regex(/^\d{1,3}:[0-5]\d$/)]).optional(),
   resources: resourcesSchema,
   /** Texto del paso. Puede incluir íconos con la sintaxis `@categoria/archivo.png@`. */

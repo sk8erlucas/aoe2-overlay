@@ -4,6 +4,19 @@ Cambios del overlay de escritorio (los instaladores están en [Releases](https:/
 
 El proyecto usa [versionado semántico](https://semver.org/lang/es/): mientras la versión sea `0.x`, un cambio de minor (`0.3` → `0.4`) puede traer cambios grandes; un patch (`0.3.0` → `0.3.1`) solo trae arreglos y mejoras chicas.
 
+## [0.4.2] - 2026-12-06
+
+### Agregado
+
+- Civilización: daneses.
+
+### Corregido
+
+- **Tiempos de los pasos:** cada paso aparece cuando hay que empezarlo, no cuando ya tendría que estar terminado. Los de "mientras avanzás" se ven al empezar el avance de edad, no al llegar.
+- El cálculo cuenta el telar, la carretilla y las demás tecnologías del centro urbano.
+- Bonus de civilización: aldeanos iniciales de chinos (6) y mayas (4), centro urbano de los persas, avance de edad de los malayos y otros.
+- Los pasos que solo mueven aldeanos ya no se saltean: cada uno se ve al menos 15 segundos de juego.
+
 ## [0.4.1] - 2026-11-23
 
 ### Cambiado

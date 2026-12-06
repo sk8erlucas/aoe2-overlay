@@ -1,4 +1,4 @@
-import { estimateStepTimes, getStepAt } from "@age-overlay/shared";
+import { estimateStepTimes, getStepAt, timingCiv } from "@age-overlay/shared";
 import { isTauri } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AccountAvatar } from "./components/AccountAvatar";
@@ -289,8 +289,11 @@ function Overlay({ initialSettings }: { initialSettings: Settings }) {
   // --- Estrategia y paso actual ---
   const strategy = strategies.find((s) => s.id === settings.selection.strategyId);
   const times = useMemo(
-    () => (strategy ? estimateStepTimes(strategy.build_order) : []),
-    [strategy],
+    () =>
+      strategy
+        ? estimateStepTimes(strategy.build_order, timingCiv(strategy, settings.selection.civ))
+        : [],
+    [strategy, settings.selection.civ],
   );
   const gameSeconds = clock.gameTime(clockState, now, settings.speed);
   const position = getStepAt(times, gameSeconds);

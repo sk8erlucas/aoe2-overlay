@@ -91,10 +91,11 @@ export default async function StrategyPage({ params }: Props) {
 
         <section>
           <h2 className="label mb-4 text-sm text-red">Pasos · {s.stepCount}</h2>
-          <StepTimeline steps={d.build_order} />
+          <StepTimeline strategy={d} />
           <p className="mt-4 text-xs text-ink/50">
-            Los tiempos son estimados en tiempo de juego (un aldeano cada 25 s, más los avances de
-            edad), igual que en el overlay.
+            Cada tiempo indica cuándo empieza el paso, en tiempo de juego. Si el autor no lo cargó,
+            se estima con los aldeanos, el telar y otras tecnologías del centro urbano, los avances
+            de edad y los bonus de la civilización, igual que en el overlay.
           </p>
         </section>
 

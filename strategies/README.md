@@ -28,7 +28,7 @@ El esquema completo, con validaciones, está en [`packages/shared/src/schema.ts`
     {
       "villager_count": 6, // aldeanos totales en este paso
       "age": 1, // 1 Alta Edad Media, 2 Feudal, 3 Castillos, 4 Imperial
-      "time": "1:15", // opcional: tiempo de juego (m:ss o segundos). Si falta, se estima
+      "time": "1:15", // opcional: tiempo de juego en que termina el paso (m:ss o segundos). Si falta, se estima
       "resources": {
         "wood": 0,
         "food": 6,
@@ -44,10 +44,18 @@ El esquema completo, con validaciones, está en [`packages/shared/src/schema.ts`
 
 ### Cómo se calcula el tiempo de cada paso
 
-Los pasos se indexan por **cantidad de aldeanos**. Si un paso no trae `time`, el overlay lo estima así:
+`villager_count` y `time` describen el **final** del paso, igual que en RTS Overlay. "4 a madera" con 10 aldeanos va del aldeano 7 al 10, así que el overlay lo muestra cuando termina el paso anterior (con 6 aldeanos, a los 1:15).
 
-- Un aldeano cada **25 s de juego** a partir de los 3 iniciales.
-- Más el tiempo de cada avance de edad: Feudal 130 s, Castillos 160 s, Imperial 190 s.
+Si un paso no trae `time`, se simula un centro urbano que no para nunca:
+
+- Un aldeano cada **25 s de juego** a partir de los 3 iniciales (chinos 6, mayas 4).
+- Las tecnologías del centro urbano que nombren las notas, una vez cada una: telar 25 s, carretilla 75 s, carro de mano 55 s, guardia urbana 25 s, patrulla urbana 40 s.
+- Cada avance de edad: Feudal 130 s, Castillos 160 s, Imperial 190 s. Mientras tanto no salen aldeanos.
+- Los bonus de civ: persas (el centro urbano trabaja 5/10/15/20 % más rápido), malayos (avanzan 66 % más rápido), bengalíes (2 aldeanos por edad), godos, vikingos, vietnamitas, bizantinos y portugueses (tecnologías). En una estrategia genérica se usa la civ elegida en el overlay.
+
+El primer paso de una edad se muestra al **empezar a avanzar**. Si es para cuando ya llegaste, empezá la nota con "En Feudal: …" (o "En Castillos", "In Feudal"…); también se entiende así si el paso suma aldeanos. Entre paso y paso hay al menos 15 s de juego, para que los que solo mueven aldeanos se lleguen a leer (por eso el de "mientras avanzás" puede aparecer unos segundos después del clic).
+
+No se tienen en cuenta los centros urbanos extra ni las esperas por falta de recursos: en esos casos conviene cargar `time`.
 
 El reloj del overlay corre en tiempo de juego según la velocidad de la partida (1.7 por defecto). Siempre se puede avanzar o retroceder de paso a mano con las hotkeys.
 
