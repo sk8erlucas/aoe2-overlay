@@ -8,7 +8,7 @@ import {
   timingCiv,
   type Position,
 } from "@age-overlay/shared";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { favoritesFirst } from "../lib/account";
 import { useLang, useT, type T, type TKey } from "../lib/i18n";
 import type { Selection } from "../lib/settings";
@@ -125,6 +125,11 @@ export function SetupView({
   );
   const reason = (r: string) => (lang === "en" ? (REASONS_EN[r] ?? r) : r);
   const [query, setQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const clearSearch = () => {
+    setQuery("");
+    searchInput.current?.focus();
+  };
   const [previewId, setPreviewId] = useState<string>();
   const set = <K extends keyof Selection>(key: K, value: Selection[K]) =>
     onChange({ ...selection, [key]: value || undefined });
@@ -217,14 +222,21 @@ export function SetupView({
       <h3>{query.trim() ? t("setup.results") : t("setup.suggestions")}</h3>
       <div className="search-row">
         <input
+          ref={searchInput}
           className="search"
           aria-label={t("setup.search")}
           placeholder={t("setup.search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && query && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              clearSearch();
+            }
+          }}
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")}>
+          <button type="button" onClick={clearSearch}>
             {t("setup.clearSearch")}
           </button>
         )}
@@ -272,6 +284,7 @@ export function SetupView({
               <button
                 className={`row-action ${previewId === s.id ? "on" : ""}`}
                 aria-pressed={previewId === s.id}
+                aria-label={t("setup.previewNamed", { name: s.name })}
                 title={previewId === s.id ? t("setup.previewHide") : t("setup.previewShow")}
                 onClick={() => setPreviewId(previewId === s.id ? undefined : s.id)}
               >
@@ -279,6 +292,7 @@ export function SetupView({
               </button>
               <button
                 className="row-action play-row"
+                aria-label={t("setup.playThis", { name: s.name })}
                 title={t("setup.playThis", { name: s.name })}
                 onClick={() => {
                   onChange({ ...selection, strategyId: s.id });
