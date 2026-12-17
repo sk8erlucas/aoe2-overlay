@@ -2,7 +2,7 @@
 
 import { MAP_TYPES, POSITIONS } from "@age-overlay/shared";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { civsByName, MAP_TYPE_LABELS, mapsByName, POSITION_LABELS } from "@/lib/labels";
 
 /** Filtros del listado: cada cambio actualiza la URL (y la página se vuelve a renderizar). */
@@ -11,6 +11,12 @@ export function StrategyFilters() {
   const pathname = usePathname();
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
+  const query = params.get("q") ?? "";
+  const [search, setSearch] = useState(query);
+  const filterKeys = ["q", "civ", "map", "mapType", "position"];
+  const hasFilters = filterKeys.some((key) => params.has(key));
+
+  useEffect(() => setSearch(query), [query]);
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -18,6 +24,15 @@ export function StrategyFilters() {
     else next.delete(key);
     next.delete("page");
     startTransition(() => router.push(`${pathname}?${next.toString()}`));
+  };
+
+  const clearFilters = () => {
+    const next = new URLSearchParams(params);
+    filterKeys.forEach((key) => next.delete(key));
+    next.delete("page");
+    setSearch("");
+    const queryString = next.toString();
+    startTransition(() => router.push(queryString ? `${pathname}?${queryString}` : pathname));
   };
 
   const select = (key: string, label: string, options: [string, string][]) => (
@@ -41,20 +56,30 @@ export function StrategyFilters() {
   return (
     <form
       className={`grid gap-3 md:grid-cols-6 ${pending ? "opacity-60" : ""}`}
+      aria-busy={pending}
       onSubmit={(e) => {
         e.preventDefault();
         set("q", String(new FormData(e.currentTarget).get("q") ?? ""));
       }}
     >
-      <label className="text-sm md:col-span-2">
-        <span className="label text-xs text-ink/60">Buscar</span>
-        <input
-          name="q"
-          className="field mt-1"
-          placeholder="Nombre de la estrategia"
-          defaultValue={params.get("q") ?? ""}
-        />
-      </label>
+      <div className="text-sm md:col-span-2">
+        <label htmlFor="strategy-search" className="label text-xs text-ink/60">
+          Buscar
+        </label>
+        <div className="mt-1 flex gap-2">
+          <input
+            id="strategy-search"
+            name="q"
+            className="field min-w-0"
+            placeholder="Nombre de la estrategia"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <button type="submit" className="btn btn-ghost shrink-0 text-xs">
+            Buscar
+          </button>
+        </div>
+      </div>
       {select(
         "civ",
         "Civilización",
@@ -75,7 +100,7 @@ export function StrategyFilters() {
         "Posición",
         POSITIONS.map((p) => [p, POSITION_LABELS[p] ?? p]),
       )}
-      <div className="flex items-center gap-2 md:col-span-6">
+      <div className="flex flex-wrap items-center gap-2 md:col-span-6">
         <span className="label text-xs text-ink/60">Orden:</span>
         {[
           ["top", "Más votadas"],
@@ -85,11 +110,17 @@ export function StrategyFilters() {
             key={value}
             type="button"
             onClick={() => set("sort", value === "top" ? "" : value!)}
+            aria-pressed={(params.get("sort") ?? "top") === value}
             className={`btn text-xs ${(params.get("sort") ?? "top") === value ? "btn-red" : "btn-ghost"}`}
           >
             {text}
           </button>
         ))}
+        {hasFilters && (
+          <button type="button" onClick={clearFilters} className="btn btn-ghost text-xs">
+            Limpiar filtros
+          </button>
+        )}
       </div>
     </form>
   );
