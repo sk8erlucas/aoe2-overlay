@@ -454,8 +454,19 @@ input[type="range"] {
 .sync-status.offline {
   color: #f0b27a;
 }
-.search {
+.search-row {
+  display: flex;
+  gap: 6px;
   margin-bottom: 6px;
+}
+.search-row .search {
+  flex: 1;
+  min-width: 0;
+}
+.search-hint {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 0 0 6px;
 }
 .badge {
   margin-left: 6px;

@@ -8,7 +8,7 @@ import {
   timingCiv,
   type Position,
 } from "@age-overlay/shared";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { favoritesFirst } from "../lib/account";
 import { useLang, useT, type T, type TKey } from "../lib/i18n";
 import type { Selection } from "../lib/settings";
@@ -125,6 +125,11 @@ export function SetupView({
   );
   const reason = (r: string) => (lang === "en" ? (REASONS_EN[r] ?? r) : r);
   const [query, setQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+  const clearSearch = () => {
+    setQuery("");
+    searchInput.current?.focus();
+  };
   const [previewId, setPreviewId] = useState<string>();
   const set = <K extends keyof Selection>(key: K, value: Selection[K]) =>
     onChange({ ...selection, [key]: value || undefined });
@@ -146,15 +151,16 @@ export function SetupView({
   }, [strategies, selection.civ, selection.vsCiv, selection.map, selection.position]);
 
   // Con texto en el buscador se busca en todas por nombre (ignora los filtros).
-  const results = useMemo(() => {
+  const matchingResults = useMemo(() => {
     const q = normalize(query.trim());
     const list = q
       ? strategies
           .filter((s) => normalize(s.name).includes(q))
           .map((strategy) => ({ strategy, score: 0, reasons: ["búsqueda"] }))
       : suggestions;
-    return favoritesFirst(list, (r) => r.strategy.id, favorites).slice(0, 50);
+    return favoritesFirst(list, (r) => r.strategy.id, favorites);
   }, [query, strategies, suggestions, favorites]);
+  const results = matchingResults.slice(0, 50);
   const favSet = useMemo(() => new Set(favorites), [favorites]);
 
   const chosen = strategies.find((s) => s.id === selection.strategyId);
@@ -214,14 +220,35 @@ export function SetupView({
       </div>
 
       <h3>{query.trim() ? t("setup.results") : t("setup.suggestions")}</h3>
-      <input
-        className="search"
-        placeholder={t("setup.search")}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="search-row">
+        <input
+          ref={searchInput}
+          className="search"
+          aria-label={t("setup.search")}
+          placeholder={t("setup.search")}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && query && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              clearSearch();
+            }
+          }}
+        />
+        {query && (
+          <button type="button" onClick={clearSearch}>
+            {t("setup.clearSearch")}
+          </button>
+        )}
+      </div>
+      {query.trim() && <p className="search-hint">{t("setup.searchHint")}</p>}
+      {matchingResults.length > results.length && (
+        <p className="search-hint">{t("setup.resultsLimit", { total: matchingResults.length })}</p>
+      )}
       {results.length === 0 ? (
-        <p className="muted">{t("setup.none")}</p>
+        <p className="muted" role="status">
+          {t(query.trim() ? "setup.noSearchResults" : "setup.none")}
+        </p>
       ) : (
         <ul className="suggestions">
           {results.map(({ strategy: s, reasons }) => (
@@ -257,6 +284,7 @@ export function SetupView({
               <button
                 className={`row-action ${previewId === s.id ? "on" : ""}`}
                 aria-pressed={previewId === s.id}
+                aria-label={t("setup.previewNamed", { name: s.name })}
                 title={previewId === s.id ? t("setup.previewHide") : t("setup.previewShow")}
                 onClick={() => setPreviewId(previewId === s.id ? undefined : s.id)}
               >
@@ -264,6 +292,7 @@ export function SetupView({
               </button>
               <button
                 className="row-action play-row"
+                aria-label={t("setup.playThis", { name: s.name })}
                 title={t("setup.playThis", { name: s.name })}
                 onClick={() => {
                   onChange({ ...selection, strategyId: s.id });
