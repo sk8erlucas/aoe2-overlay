@@ -9,13 +9,16 @@ export async function SiteHeader() {
   const staff = me?.role === "moderator" || me?.role === "admin";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/10 bg-cream/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-6">
+    <header className="z-40 border-b border-ink/10 bg-cream/95 backdrop-blur lg:sticky lg:top-0">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-3 lg:min-h-16 lg:flex-nowrap lg:py-0">
         <Link href="/" className="flex items-center gap-2">
           <Image src="/logo.svg" alt="" width={30} height={30} />
           <span className="font-display text-xl tracking-wide text-red">AOE2 OVERLAY</span>
         </Link>
-        <nav className="label flex flex-1 gap-5 text-sm">
+        <nav
+          aria-label="Navegación principal"
+          className="label order-last flex w-full flex-wrap gap-x-5 gap-y-2 text-sm lg:order-none lg:w-auto lg:flex-1"
+        >
           <Link href="/estrategias" className="hover:text-red">
             Estrategias
           </Link>
@@ -32,14 +35,14 @@ export async function SiteHeader() {
           )}
         </nav>
         {me ? (
-          <div className="flex items-center gap-3 text-sm">
-            <Link href="/perfil" className="font-semibold hover:text-red">
+          <div className="flex min-w-0 flex-wrap items-center gap-3 text-sm lg:ml-0">
+            <Link href="/perfil" className="max-w-40 truncate font-semibold hover:text-red">
               {me.name}
             </Link>
             <SignOutButton />
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:ml-0">
             <Link href="/ingresar" className="btn btn-ghost text-xs">
               Ingresar
             </Link>
