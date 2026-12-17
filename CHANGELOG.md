@@ -4,6 +4,19 @@ Cambios del overlay de escritorio (los instaladores están en [Releases](https:/
 
 El proyecto usa [versionado semántico](https://semver.org/lang/es/): mientras la versión sea `0.x`, un cambio de minor (`0.3` → `0.4`) puede traer cambios grandes; un patch (`0.3.0` → `0.3.1`) solo trae arreglos y mejoras chicas.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78ded508a6a4dc139f0bb0a2683970afc431b34bec69d973f3423ececfe62204 -->
+
+## [0.4.3] - Sin publicar
+
+### Cambiado
+
+- La búsqueda de estrategias explica que incluye todas las estrategias, permite borrar el texto y muestra cuándo hay más de 50 resultados.
+- El mensaje sin resultados distingue una búsqueda por nombre de las sugerencias filtradas.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 ## [0.4.2] - 2026-12-06
 
 ### Agregado

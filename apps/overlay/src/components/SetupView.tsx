@@ -146,15 +146,16 @@ export function SetupView({
   }, [strategies, selection.civ, selection.vsCiv, selection.map, selection.position]);
 
   // Con texto en el buscador se busca en todas por nombre (ignora los filtros).
-  const results = useMemo(() => {
+  const matchingResults = useMemo(() => {
     const q = normalize(query.trim());
     const list = q
       ? strategies
           .filter((s) => normalize(s.name).includes(q))
           .map((strategy) => ({ strategy, score: 0, reasons: ["búsqueda"] }))
       : suggestions;
-    return favoritesFirst(list, (r) => r.strategy.id, favorites).slice(0, 50);
+    return favoritesFirst(list, (r) => r.strategy.id, favorites);
   }, [query, strategies, suggestions, favorites]);
+  const results = matchingResults.slice(0, 50);
   const favSet = useMemo(() => new Set(favorites), [favorites]);
 
   const chosen = strategies.find((s) => s.id === selection.strategyId);
@@ -214,14 +215,28 @@ export function SetupView({
       </div>
 
       <h3>{query.trim() ? t("setup.results") : t("setup.suggestions")}</h3>
-      <input
-        className="search"
-        placeholder={t("setup.search")}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="search-row">
+        <input
+          className="search"
+          aria-label={t("setup.search")}
+          placeholder={t("setup.search")}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {query && (
+          <button type="button" onClick={() => setQuery("")}>
+            {t("setup.clearSearch")}
+          </button>
+        )}
+      </div>
+      {query.trim() && <p className="search-hint">{t("setup.searchHint")}</p>}
+      {matchingResults.length > results.length && (
+        <p className="search-hint">{t("setup.resultsLimit", { total: matchingResults.length })}</p>
+      )}
       {results.length === 0 ? (
-        <p className="muted">{t("setup.none")}</p>
+        <p className="muted" role="status">
+          {t(query.trim() ? "setup.noSearchResults" : "setup.none")}
+        </p>
       ) : (
         <ul className="suggestions">
           {results.map(({ strategy: s, reasons }) => (
