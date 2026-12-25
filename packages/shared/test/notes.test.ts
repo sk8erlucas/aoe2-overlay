@@ -120,6 +120,15 @@ describe("palabras clave de la comunidad", () => {
     expect(noteToText("Send 1 @resource/MaleVillDE.jpg@")).toBe("Enviar 1 aldeano");
   });
 
+  it("recursos, aldeanos y abreviaturas escritos como texto (#7)", () => {
+    expect(noteToText("Move 3 vils from wood to gold")).toBe("Mover 3 aldeanos de madera a oro");
+    expect(noteToText("Build 2 TCs")).toBe("Construir 2 centros urbanos");
+    expect(noteToText("Lure boar, then deer")).toBe("Atraer jabalí, then ciervos");
+    expect(noteToText("Skirms and archers")).toBe("hostigadores y arqueros");
+    expect(noteToText("[Optional] relics")).toBe("[Opcional] reliquias");
+    expect(noteToText("Mill on berries")).toBe("molino en bayas");
+  });
+
   it("no toca el texto en español", async () => {
     const { noteToText } = await import("../src");
     const nota = "Con 6 aldeanos, cómo atraer el jabalí a tu centro urbano";

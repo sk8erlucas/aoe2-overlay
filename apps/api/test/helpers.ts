@@ -28,7 +28,17 @@ export async function createTestApp({ seed = true } = {}) {
     CORS_ORIGINS: [ORIGIN],
   };
   const auth = createAuth(db, env);
-  const app = await buildApp({ db, auth, env, rateLimit: false });
+  const app = await buildApp({
+    db,
+    auth,
+    env,
+    rateLimit: false,
+    // Sin red: dos versiones de ejemplo.
+    releases: async () => [
+      { version: "0.4.3", publishedAt: "2026-12-17", downloads: 12 },
+      { version: "0.4.2", publishedAt: "2026-12-06", downloads: 30 },
+    ],
+  });
   await app.ready();
 
   return {

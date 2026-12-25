@@ -74,6 +74,17 @@ Las estrategias de la comunidad usan íconos del juego (`@resource/MaleVillDE.jp
 1. Íconos propios u open source (sin riesgo legal).
 2. Assets del juego en una carpeta separada, con su propio aviso de licencia.
 
+## Estadísticas públicas
+
+Página `/estadisticas` de la web, con datos de `GET /api/stats`. Medición propia, sin cookies ni servicios de terceros (decidido el 2026-12-25, como en AoE2 Replays):
+
+- **Qué se guarda:** solo totales por día UTC en `daily_stats` (métrica, clave, cantidad). Las métricas están descritas en `apps/api/src/lib/visits.ts`.
+- **Web:** `VisitCounter` avisa a `POST /api/visits` la _sección_ de cada página (nunca la dirección) y, en el detalle, qué estrategia. Solo se acepta desde los orígenes de la web.
+- **Overlay:** cada PC cuenta una vez por día al pedir `GET /api/overlay/strategies` (desde la 0.4.4 con `?v=versión`; las anteriores se reconocen por el origen `tauri.localhost`). Al tocar «Jugar» manda `POST /api/overlay/played` con el slug.
+- **Únicos por día:** marca = HMAC(clave al azar del día, solo en memoria; dirección + navegador + qué hizo), en `visit_marks`. Se borran cada hora las de días pasados. Si la API se reinicia, quien vuelve ese día cuenta de nuevo.
+- **Qué no se muestra:** estrategias con menos de 3 vistas o partidas, y las que no son públicas. Sin país: el DNS no pasa por Cloudflare y no se usa una base de geolocalización.
+- **Descargas:** las cuenta GitHub (`download_count` de `.exe` y `.msi`, incluye actualizaciones), leídas como mucho una vez por hora.
+
 ## Overlay: detalles técnicos
 
 - Ventana: `transparent`, `decorations: false`, `alwaysOnTop`, `skipTaskbar`, `focus: false`, `shadow: false`. Se posiciona arriba a la derecha del monitor primario.

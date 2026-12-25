@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   mergeStrategies,
   normalizeApiUrl,
+  reportPlay,
   syncStrategies,
   type StrategyCache,
 } from "../src/lib/sync";
@@ -97,5 +98,20 @@ describe("syncStrategies", () => {
 
   it("normaliza la URL", () => {
     expect(normalizeApiUrl(" https://api.test/// ")).toBe("https://api.test");
+  });
+});
+
+describe("estadísticas", () => {
+  it("manda la versión al sincronizar", async () => {
+    const { impl, calls } = fakeFetch(200, { items: [] });
+    await syncStrategies("https://api.test", null, impl, "0.4.4");
+    expect(calls[0]?.url).toBe("https://api.test/api/overlay/strategies?v=0.4.4");
+  });
+
+  it("avisa la estrategia jugada sin esperar respuesta", async () => {
+    const { impl, calls } = fakeFetch(200, {});
+    reportPlay("https://api.test/", "hunos-fc", impl);
+    await Promise.resolve();
+    expect(calls[0]?.url).toBe("https://api.test/api/overlay/played");
   });
 });

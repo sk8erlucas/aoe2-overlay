@@ -4,6 +4,16 @@ Cambios del overlay de escritorio (los instaladores están en [Releases](https:/
 
 El proyecto usa [versionado semántico](https://semver.org/lang/es/): mientras la versión sea `0.x`, un cambio de minor (`0.3` → `0.4`) puede traer cambios grandes; un patch (`0.3.0` → `0.3.1`) solo trae arreglos y mejoras chicas.
 
+## [0.4.4] - Sin publicar
+
+### Agregado
+
+- **Estadísticas públicas** en la web ([/estadisticas](https://aoe2overlay.sitemaster.com.ar/estadisticas)): el overlay manda su versión al bajar las estrategias y avisa qué estrategia empezás a jugar. No manda nada de tu cuenta ni de la partida.
+
+### Corregido
+
+- Más palabras de las estrategias de la comunidad en español: recursos (`wood`, `gold`, `stone`), animales, `villagers`/`vils`, `TCs`, `skirms` y otras.
+
 ## [0.4.3] - 2026-12-17
 
 ### Cambiado

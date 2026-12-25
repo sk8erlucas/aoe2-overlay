@@ -28,6 +28,9 @@ export async function SiteHeader() {
           <Link href="/descargar" className="hover:text-red">
             Descargar
           </Link>
+          <Link href="/estadisticas" className="hover:text-red">
+            Estadísticas
+          </Link>
           {staff && (
             <Link href="/moderacion" className="hover:text-red">
               Moderación

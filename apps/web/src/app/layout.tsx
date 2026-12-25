@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Archivo } from "next/font/google";
 import type { ReactNode } from "react";
+import { VisitCounter } from "@/components/VisitCounter";
 import { SITE_URL } from "@/lib/config";
 import "./globals.css";
 
@@ -33,7 +34,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={`${anton.variable} ${archivo.variable}`}>
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        <VisitCounter />
+        {children}
+      </body>
     </html>
   );
 }

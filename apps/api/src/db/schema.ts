@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -255,4 +256,40 @@ export const results = pgTable(
     index("results_strategy_idx").on(t.strategyId),
     uniqueIndex("results_user_match_idx").on(t.userId, t.matchId),
   ],
+);
+
+// ---------------------------------------------------------------------------
+// Estadísticas públicas (/estadisticas): solo totales por día UTC
+// ---------------------------------------------------------------------------
+
+/**
+ * Nada acá dice de quién fue una visita. `metric` y `key` se describen en src/lib/visits.ts.
+ * `day` se lee como texto ("2026-12-24"), que se ordena igual que la fecha.
+ */
+export const dailyStats = pgTable(
+  "daily_stats",
+  {
+    day: date("day").notNull(),
+    metric: text("metric").notNull(),
+    /** Qué se cuenta dentro de la métrica: una sección, una estrategia, una versión… o "". */
+    key: text("key").notNull().default(""),
+    count: integer("count").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.metric, t.day, t.key] }),
+    index("daily_stats_day_idx").on(t.day),
+  ],
+);
+
+/**
+ * "Este visitante ya se contó hoy": un hash de su dirección y navegador con una clave
+ * al azar que vive solo en memoria y cambia cada día. Se borran al terminar el día.
+ */
+export const visitMarks = pgTable(
+  "visit_marks",
+  {
+    day: date("day").notNull(),
+    mark: text("mark").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.mark] })],
 );
