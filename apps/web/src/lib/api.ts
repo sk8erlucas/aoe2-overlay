@@ -2,6 +2,7 @@
  * Cliente de la API. Funciona en el navegador (envía la cookie de sesión con
  * `credentials: "include"`) y en el servidor (reenviando la cookie a mano).
  */
+import type { ValidationIssue } from "@age-overlay/shared";
 import { API_URL } from "./config";
 import { MESSAGES, type Messages } from "./i18n";
 
@@ -9,7 +10,9 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
-    public issues?: { path: string; message: string }[],
+    public issues?: ValidationIssue[],
+    /** Código fijo del error (de la API o de Better Auth), para traducirlo. */
+    public code?: string,
   ) {
     super(message);
   }
@@ -56,22 +59,35 @@ export async function api<T>(path: string, { body, cookie, headers, ...init }: A
       error?: string;
       error_description?: string;
       message?: string;
+      code?: string;
       issues?: ApiError["issues"];
     };
     // Los endpoints OAuth de Better Auth (device code) usan `error` + `error_description`.
     const message = err.error_description ?? err.error ?? err.message ?? `Error ${res.status}`;
-    throw new ApiError(res.status, message, err.issues);
+    throw new ApiError(res.status, message, err.issues, err.code);
   }
   return data as T;
 }
 
-/** Mensaje legible para mostrar en un formulario. Los de la API vienen en español. */
+/**
+ * Mensaje legible para mostrar en un formulario, en el idioma de `t`. Se traduce
+ * por el `code` del error; si no se conoce, queda el mensaje que mandó la API.
+ */
 export function errorMessage(e: unknown, t: Messages = MESSAGES.es): string {
   if (e instanceof ApiError) {
+    const known = e.code && Object.hasOwn(t.apiErrors, e.code);
+    const message = known
+      ? t.apiErrors[e.code as keyof Messages["apiErrors"]]
+      : e.status === 429
+        ? t.apiErrors.RATE_LIMITED
+        : e.message;
     if (e.issues?.length) {
-      return `${e.message}: ${e.issues.map((i) => `${i.path || t.common.root} ${i.message}`).join("; ")}`;
+      const issues = e.issues.map(
+        (i) => `${i.path.replace(/^\//, "") || t.common.root} ${i.code ? t.issue(i) : i.message}`,
+      );
+      return `${message}: ${issues.join("; ")}`;
     }
-    return e.message;
+    return message;
   }
   if (e instanceof TypeError) return t.common.noApi;
   return e instanceof Error ? e.message : t.common.unexpected;

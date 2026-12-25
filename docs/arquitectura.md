@@ -76,7 +76,7 @@ Las estrategias de la comunidad usan íconos del juego (`@resource/MaleVillDE.jp
 
 ## Idiomas de la web
 
-Español e inglés. Los textos están en `apps/web/src/lib/i18n/es.ts` y `en.ts` (misma forma: si falta uno, no compila). El idioma sale de la cookie `lang` (selector ES/EN del encabezado y el pie) o del `Accept-Language` del navegador; sin ese encabezado (buscadores) queda en español. Las direcciones siguen en español (`/estrategias`). Las notas de las estrategias se muestran con `parseNote(nota, idioma)`: en inglés, el texto original con los íconos en inglés. Los mensajes de error de la API siguen en español.
+Español e inglés. Los textos están en `apps/web/src/lib/i18n/es.ts` y `en.ts` (misma forma: si falta uno, no compila). El idioma sale de la cookie `lang` (selector ES/EN del encabezado y el pie) o del `Accept-Language` del navegador; sin ese encabezado (buscadores) queda en español. Las direcciones siguen en español (`/estrategias`). Las notas de las estrategias se muestran con `parseNote(nota, idioma)`: en inglés, el texto original con los íconos en inglés. Los errores de la API traen `{ error, code }`: `error` en español y `code` fijo (lista en `packages/shared/src/errors.ts`; los de validación traen además `issues` con el código de zod y sus límites). La web los traduce por `code` en `errorMessage` (`apiErrors` e `issue` en los diccionarios), igual que los de Better Auth, que ya traen su `code`.
 
 ## Estadísticas públicas
 

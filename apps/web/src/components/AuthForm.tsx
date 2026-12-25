@@ -59,14 +59,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       // Navegación completa: así el header (layout en caché) muestra la sesión nueva.
       window.location.assign(safeNext(params.get("next")));
     } catch (err) {
-      const msg = errorMessage(err, t);
-      setError(
-        /invalid email or password/i.test(msg)
-          ? t.auth.wrong
-          : /already exists/i.test(msg)
-            ? t.auth.exists
-            : msg,
-      );
+      setError(errorMessage(err, t));
       setBusy(false);
     }
   };

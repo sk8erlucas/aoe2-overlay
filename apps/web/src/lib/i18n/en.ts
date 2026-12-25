@@ -1,7 +1,15 @@
 // English texts of the site. Same shape as `es.ts`: a missing text doesn't compile.
+import type { ValidationIssue } from "@age-overlay/shared";
 import type { Messages } from "./es";
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+const limit = (i: ValidationIssue, n: number) =>
+  i.origin === "string"
+    ? `${n} ${plural(n, "character", "characters")}`
+    : i.origin === "array" || i.origin === "set"
+      ? `${n} ${plural(n, "item", "items")}`
+      : `${n}`;
 
 export const en: Messages = {
   meta: {
@@ -35,6 +43,50 @@ export const en: Messages = {
     unexpected: "Unexpected error",
     root: "(root)",
     signInLink: "Sign in",
+  },
+  apiErrors: {
+    INVALID_DATA: "Invalid data",
+    LOGIN_REQUIRED: "You need to sign in",
+    MODERATORS_ONLY: "Moderators only",
+    NOT_STRATEGY_OWNER: "Only the author or a moderator can change it",
+    NOT_COMMENT_OWNER: "Only the author or a moderator can delete it",
+    STRATEGY_NOT_FOUND: "Strategy not found",
+    COMMENT_NOT_FOUND: "Comment not found",
+    REPORT_NOT_FOUND: "Report not found",
+    RATE_LIMITED: "Too many requests: try again in a minute",
+    BAD_REQUEST: "Invalid request",
+    INTERNAL: "Server error. Please try again later.",
+    INVALID_EMAIL_OR_PASSWORD: "Wrong email or password",
+    USER_ALREADY_EXISTS: "An account with that email already exists",
+    USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "An account with that email already exists",
+    PASSWORD_TOO_SHORT: "The password is too short (at least 8 characters)",
+    PASSWORD_TOO_LONG: "The password is too long",
+    INVALID_EMAIL: "The email is not valid",
+    INVALID_PASSWORD: "The password is not correct",
+    TOO_MANY_REQUESTS: "Too many attempts: try again later",
+  },
+  issue: (i: ValidationIssue): string => {
+    switch (i.code) {
+      case "too_small":
+        if (i.minimum === undefined) return "is too short";
+        if (i.minimum === 1 && i.origin !== "number") return "can't be empty";
+        return i.origin === "number"
+          ? `must be ${i.inclusive === false ? "greater than" : "at least"} ${i.minimum}`
+          : `must have at least ${limit(i, i.minimum)}`;
+      case "too_big":
+        if (i.maximum === undefined) return "is too long";
+        return i.origin === "number"
+          ? `must be ${i.inclusive === false ? "less than" : "at most"} ${i.maximum}`
+          : `can have at most ${limit(i, i.maximum)}`;
+      case "invalid_type":
+        return "is missing or has the wrong type";
+      case "invalid_format":
+        return "doesn't have the right format";
+      case "invalid_value":
+        return "is not an allowed value";
+      default:
+        return "is not valid";
+    }
   },
   lang: {
     label: "Language",
@@ -134,8 +186,6 @@ export const en: Messages = {
     password: "Password",
     password2: "Repeat password",
     mismatch: "The passwords don't match",
-    wrong: "Wrong email or password",
-    exists: "An account with that email already exists",
     login: "Sign in",
     register: "Sign up",
     loginDiscord: "Sign in with Discord",

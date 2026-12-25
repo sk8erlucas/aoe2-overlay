@@ -1,5 +1,6 @@
 import { fromNodeHeaders } from "better-auth/node";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { ApiErrorCode } from "@age-overlay/shared";
+import type { FastifyRequest } from "fastify";
 import type { Auth } from "../auth";
 import type { Role } from "../db/schema";
 
@@ -10,9 +11,11 @@ export interface SessionUser {
   role: Role;
 }
 
+/** Error con status HTTP y código fijo; el error handler responde `{ error, code }`. */
 export class HttpError extends Error {
   constructor(
     public statusCode: number,
+    public code: ApiErrorCode,
     message: string,
   ) {
     super(message);
@@ -31,7 +34,7 @@ export function sessionHelpers(auth: Auth) {
   /** Usuario logueado o error 401. */
   async function requireUser(req: FastifyRequest): Promise<SessionUser> {
     const user = await optionalUser(req);
-    if (!user) throw new HttpError(401, "Tenés que iniciar sesión");
+    if (!user) throw new HttpError(401, "LOGIN_REQUIRED", "Tenés que iniciar sesión");
     return user;
   }
 
@@ -39,7 +42,7 @@ export function sessionHelpers(auth: Auth) {
   async function requireModerator(req: FastifyRequest): Promise<SessionUser> {
     const user = await requireUser(req);
     if (user.role !== "moderator" && user.role !== "admin") {
-      throw new HttpError(403, "Solo moderadores");
+      throw new HttpError(403, "MODERATORS_ONLY", "Solo moderadores");
     }
     return user;
   }
@@ -51,8 +54,3 @@ export type SessionHelpers = ReturnType<typeof sessionHelpers>;
 
 export const isStaff = (user: SessionUser | null) =>
   user?.role === "moderator" || user?.role === "admin";
-
-/** Atajo para responder errores con el mismo formato que el error handler global. */
-export function sendError(reply: FastifyReply, status: number, message: string) {
-  return reply.status(status).send({ error: message });
-}

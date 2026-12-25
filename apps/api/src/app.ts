@@ -15,6 +15,7 @@ import {
 import { discordEnabled, type Auth } from "./auth";
 import type { Database } from "./db/client";
 import type { Env } from "./env";
+import { validationIssue } from "./lib/schemas";
 import { HttpError, sessionHelpers } from "./lib/session";
 import { createReleases, createStats } from "./lib/stats";
 import { createVisits } from "./lib/visits";
@@ -98,21 +99,27 @@ export async function buildApp({
     if (hasZodFastifySchemaValidationErrors(error)) {
       return reply.status(400).send({
         error: "Datos inválidos",
-        issues: error.validation.map((v) => ({
-          path: v.instancePath,
-          message: v.message,
-        })),
+        code: "INVALID_DATA",
+        issues: error.validation.map((v) =>
+          validationIssue(v.instancePath, v.message, v.keyword, v.params),
+        ),
       });
     }
     if (error instanceof HttpError) {
-      return reply.status(error.statusCode).send({ error: error.message });
+      return reply.status(error.statusCode).send({ error: error.message, code: error.code });
     }
     const status = (error as { statusCode?: number }).statusCode ?? 500;
+    if (status === 429) {
+      return reply.status(429).send({
+        error: "Demasiados pedidos: probá de nuevo en un minuto",
+        code: "RATE_LIMITED",
+      });
+    }
     if (status < 500) {
-      return reply.status(status).send({ error: (error as Error).message });
+      return reply.status(status).send({ error: (error as Error).message, code: "BAD_REQUEST" });
     }
     req.log.error(error);
-    return reply.status(500).send({ error: "Error interno" });
+    return reply.status(500).send({ error: "Error interno", code: "INTERNAL" });
   });
 
   // --- Better Auth: /api/auth/* (registro, login, logout, sesión) ---

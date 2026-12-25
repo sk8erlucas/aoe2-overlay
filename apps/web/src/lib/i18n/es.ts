@@ -1,7 +1,40 @@
 // Textos de la web en español. `en.ts` tiene la misma forma: si falta un texto, no compila.
 // Las funciones arman textos con números o nombres.
 
+import type { ApiErrorCode, ValidationIssue } from "@age-overlay/shared";
+
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+/** Errores de la API (por `code`) y de Better Auth (registro e ingreso). */
+const apiErrors = {
+  INVALID_DATA: "Datos inválidos",
+  LOGIN_REQUIRED: "Tenés que iniciar sesión",
+  MODERATORS_ONLY: "Solo moderadores",
+  NOT_STRATEGY_OWNER: "Solo el autor o un moderador puede modificarla",
+  NOT_COMMENT_OWNER: "Solo el autor o un moderador puede borrarlo",
+  STRATEGY_NOT_FOUND: "Estrategia no encontrada",
+  COMMENT_NOT_FOUND: "Comentario no encontrado",
+  REPORT_NOT_FOUND: "Reporte no encontrado",
+  RATE_LIMITED: "Demasiados pedidos: probá de nuevo en un minuto",
+  BAD_REQUEST: "Pedido inválido",
+  INTERNAL: "Error del servidor. Probá de nuevo en un rato.",
+  INVALID_EMAIL_OR_PASSWORD: "Email o contraseña incorrectos",
+  USER_ALREADY_EXISTS: "Ya existe una cuenta con ese email",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Ya existe una cuenta con ese email",
+  PASSWORD_TOO_SHORT: "La contraseña es muy corta (mínimo 8 caracteres)",
+  PASSWORD_TOO_LONG: "La contraseña es muy larga",
+  INVALID_EMAIL: "El email no es válido",
+  INVALID_PASSWORD: "La contraseña no es correcta",
+  TOO_MANY_REQUESTS: "Demasiados intentos: probá de nuevo en un rato",
+} satisfies Record<ApiErrorCode, string> & Record<string, string>;
+
+/** "al menos 3 caracteres", "como mucho 50"… según lo que se validó. */
+const limit = (i: ValidationIssue, n: number) =>
+  i.origin === "string"
+    ? `${n} ${plural(n, "carácter", "caracteres")}`
+    : i.origin === "array" || i.origin === "set"
+      ? `${n} ${plural(n, "elemento", "elementos")}`
+      : `${n}`;
 
 export const es = {
   meta: {
@@ -36,6 +69,31 @@ export const es = {
     unexpected: "Error inesperado",
     root: "(raíz)",
     signInLink: "Ingresá",
+  },
+  apiErrors,
+  /** Un problema de validación, por el `code` de zod. */
+  issue: (i: ValidationIssue): string => {
+    switch (i.code) {
+      case "too_small":
+        if (i.minimum === undefined) return "es muy corto";
+        if (i.minimum === 1 && i.origin !== "number") return "no puede estar vacío";
+        return i.origin === "number"
+          ? `tiene que ser ${i.inclusive === false ? "mayor que" : "al menos"} ${i.minimum}`
+          : `tiene que tener al menos ${limit(i, i.minimum)}`;
+      case "too_big":
+        if (i.maximum === undefined) return "es muy largo";
+        return i.origin === "number"
+          ? `tiene que ser ${i.inclusive === false ? "menor que" : "como mucho"} ${i.maximum}`
+          : `puede tener como mucho ${limit(i, i.maximum)}`;
+      case "invalid_type":
+        return "falta o no tiene el tipo correcto";
+      case "invalid_format":
+        return "no tiene el formato correcto";
+      case "invalid_value":
+        return "no es un valor permitido";
+      default:
+        return "no es válido";
+    }
   },
   lang: {
     label: "Idioma",
@@ -147,8 +205,6 @@ export const es = {
     password: "Contraseña",
     password2: "Repetir contraseña",
     mismatch: "Las contraseñas no coinciden",
-    wrong: "Email o contraseña incorrectos",
-    exists: "Ya existe una cuenta con ese email",
     login: "Ingresar",
     register: "Crear cuenta",
     loginDiscord: "Ingresar con Discord",
