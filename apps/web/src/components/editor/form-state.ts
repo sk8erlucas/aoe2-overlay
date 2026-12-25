@@ -9,6 +9,7 @@ import {
   type Position,
   type Strategy,
 } from "@age-overlay/shared";
+import { MESSAGES, type Messages } from "@/lib/i18n";
 import type { Visibility } from "@/lib/types";
 
 export interface StepForm {
@@ -147,38 +148,29 @@ export function toStrategy(f: EditorForm): Record<string, unknown> {
 
 export type ValidationResult = { ok: true; strategy: Strategy } | { ok: false; errors: string[] };
 
-const FIELD_NAMES: Record<string, string> = {
-  name: "Nombre",
-  author: "Autor",
-  source: "Fuente",
-  civilization: "Civilización",
-  build_order: "Pasos",
-  notes: "notas",
-  villager_count: "aldeanos",
-  time: "tiempo",
-};
-
-export function validate(f: EditorForm): ValidationResult {
+export function validate(f: EditorForm, t: Messages = MESSAGES.es): ValidationResult {
   const result = strategySchema.safeParse(toStrategy(f));
   if (result.success) return { ok: true, strategy: result.data };
   return {
     ok: false,
     errors: result.error.issues.map((i) => {
       const path = i.path
-        .map((p) => (typeof p === "number" ? `#${p + 1}` : (FIELD_NAMES[String(p)] ?? String(p))))
+        .map((p) =>
+          typeof p === "number" ? `#${p + 1}` : (t.editor.fields[String(p)] ?? String(p)),
+        )
         .join(" › ");
-      return `${path || "Estrategia"}: ${i.message}`;
+      return `${path || t.editor.strategy}: ${i.message}`;
     }),
   };
 }
 
 /** Avisos que no impiden guardar (los mismos que el validador del repo). */
-export function warnings(f: EditorForm): string[] {
+export function warnings(f: EditorForm, t: Messages = MESSAGES.es): string[] {
   return f.steps.flatMap((s, i) => {
     const sum =
       Number(s.food) + Number(s.wood) + Number(s.gold) + Number(s.stone) + Number(s.builder);
     return sum !== Number(s.villager_count)
-      ? [`Paso #${i + 1}: los recursos suman ${sum} pero hay ${s.villager_count} aldeanos`]
+      ? [t.editor.sumWarning(i + 1, sum, Number(s.villager_count))]
       : [];
   });
 }

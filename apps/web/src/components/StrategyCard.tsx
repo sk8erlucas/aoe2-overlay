@@ -1,18 +1,25 @@
 import Link from "next/link";
-import { civLabel, DIFFICULTY_LABELS, MAP_TYPE_LABELS, mapLabel } from "@/lib/labels";
+import { getLang } from "@/lib/i18n/server";
+import { MESSAGES } from "@/lib/i18n";
+import { civLabel, mapLabel } from "@/lib/labels";
 import { winrateLabel, type StrategySummary } from "@/lib/types";
 
 /** `heading`: nivel del título según la página (h2 si no hay otro h2 arriba). */
-export function StrategyCard({
+export async function StrategyCard({
   s,
   heading: Heading = "h3",
 }: {
   s: StrategySummary;
   heading?: "h2" | "h3";
 }) {
+  const lang = await getLang();
+  const t = MESSAGES[lang];
   const where = s.maps.length
-    ? s.maps.slice(0, 3).map(mapLabel).join(", ")
-    : s.mapTypes.map((t) => MAP_TYPE_LABELS[t] ?? t).join(", ") || "Cualquier mapa";
+    ? s.maps
+        .slice(0, 3)
+        .map((m) => mapLabel(m, lang))
+        .join(", ")
+    : s.mapTypes.map((m) => t.labels.mapTypes[m] ?? m).join(", ") || t.common.anyMap;
 
   return (
     <Link
@@ -27,28 +34,30 @@ export function StrategyCard({
           className={`label shrink-0 rounded-full px-2 py-0.5 text-xs ${
             s.score > 0 ? "bg-gold/30" : s.score < 0 ? "bg-red/10 text-red" : "bg-ink/5"
           }`}
-          title="Votos"
+          title={t.common.votes}
         >
           ▲ {s.score}
         </span>
       </div>
-      <p className="label text-xs text-red">{civLabel(s.civilization)}</p>
+      <p className="label text-xs text-red">{civLabel(s.civilization, lang)}</p>
       {s.description && <p className="line-clamp-2 text-sm text-ink/70">{s.description}</p>}
       <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink/60">
         <span>🗺 {where}</span>
-        <span>{s.stepCount} pasos</span>
-        {winrateLabel(s) && <span title="Victorias reportadas">🏆 {winrateLabel(s)}</span>}
-        {s.difficulty && <span>{DIFFICULTY_LABELS[s.difficulty] ?? s.difficulty}</span>}
-        {s.verified && <span className="font-bold text-gold-dark">✔ Verificada</span>}
+        <span>{t.common.steps(s.stepCount)}</span>
+        {winrateLabel(s, t) && <span title={t.common.winsReported}>🏆 {winrateLabel(s, t)}</span>}
+        {s.difficulty && <span>{t.labels.difficulties[s.difficulty] ?? s.difficulty}</span>}
+        {s.verified && <span className="font-bold text-gold-dark">{t.common.verified}</span>}
         {s.visibility !== "public" && (
           <span className="font-bold text-red">
-            {s.visibility === "unlisted" ? "No listada" : "Oculta"}
+            {s.visibility === "unlisted" ? t.common.unlisted : t.common.hidden}
           </span>
         )}
       </div>
       <p className="text-xs text-ink/50">
-        por {s.authorName}
-        {s.author && s.author.name !== s.authorName ? ` · subida por ${s.author.name}` : ""}
+        {t.common.by} {s.authorName}
+        {s.author && s.author.name !== s.authorName
+          ? ` · ${t.common.uploadedBy(s.author.name)}`
+          : ""}
       </p>
     </Link>
   );

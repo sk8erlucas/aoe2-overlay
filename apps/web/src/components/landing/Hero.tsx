@@ -4,19 +4,15 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { DOWNLOAD_URL, GITHUB_URL } from "@/lib/config";
 import type { Me } from "@/lib/types";
+import { useT } from "../LangProvider";
+import { LangSwitch } from "../LangSwitch";
 import { Embers } from "./Embers";
 import { StretchTitle } from "./StretchTitle";
 
 const KNIGHT = "/game-assets/teutonic-knight.webp";
 
-/** Pasos del panel de ejemplo (versión corta de strategies/scouts-feudal.json). */
-const DEMO_STEPS = [
-  { t: "0:00", text: "6 aldeanos a las ovejas" },
-  { t: "1:15", text: "4 a madera con campamento" },
-  { t: "2:55", text: "Atraer el primer jabalí" },
-  { t: "4:30", text: "4 a bayas con molino" },
-  { t: "7:30", text: "Telar y avanzar a Feudal" },
-];
+/** Tiempos del panel de ejemplo (versión corta de strategies/scouts-feudal.json); los textos están en lib/i18n. */
+const DEMO_STEPS = [{ t: "0:00" }, { t: "1:15" }, { t: "2:55" }, { t: "4:30" }, { t: "7:30" }];
 
 const LEFT_LABELS: [number, string][] = [
   [225, "01 / 05"],
@@ -39,6 +35,7 @@ const smooth = (a: number, b: number, x: number) => {
 };
 
 export function Hero({ me }: { me: Me | null }) {
+  const tr = useT();
   const rootRef = useRef<HTMLElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const knightRef = useRef<HTMLImageElement>(null);
@@ -134,17 +131,18 @@ export function Hero({ me }: { me: Me | null }) {
     <section ref={rootRef} className="hero grain" aria-label="AoE2 Overlay">
       <nav className="hero-nav">
         <Link href="/estrategias" data-fade>
-          Estrategias
+          {tr.nav.strategies}
         </Link>
         <a href={DOWNLOAD_URL} data-fade>
-          Descargar
+          {tr.nav.download}
         </a>
         <a href={GITHUB_URL} target="_blank" rel="noreferrer" data-fade>
           GitHub
         </a>
         <Link href={me ? "/perfil" : "/ingresar"} className="hero-account" data-fade>
-          {me ? me.name : "Ingresar"}
+          {me ? me.name : tr.nav.signIn}
         </Link>
+        <LangSwitch />
       </nav>
 
       <div className="frame-rule left" />
@@ -170,7 +168,7 @@ export function Hero({ me }: { me: Me | null }) {
         </span>
       ))}
 
-      <p className="hero-topline">Estrategias de apertura</p>
+      <p className="hero-topline">{tr.landing.topline}</p>
 
       <h1 className="sr-only">AoE2 Overlay</h1>
       <div className="title-line l1">
@@ -193,18 +191,18 @@ export function Hero({ me }: { me: Me | null }) {
         </div>
       </div>
 
-      <aside className="bo-panel" aria-label="Ejemplo del overlay" data-fade>
+      <aside className="bo-panel" aria-label={tr.landing.example} data-fade>
         <div className="bo-head">
           <span className="bo-clock" ref={clockRef}>
             0:00
           </span>
-          <span style={{ fontSize: 12, opacity: 0.75 }}>Scouts · Alta Edad Media</span>
+          <span style={{ fontSize: 12, opacity: 0.75 }}>{tr.landing.exampleHead}</span>
         </div>
         <ol ref={stepsRef} style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {DEMO_STEPS.map((s, i) => (
+          {tr.landing.demoSteps.map((text, i) => (
             <li key={i} className={`bo-step ${i === 0 ? "current" : ""}`}>
               <span className="tick">✓</span>
-              <span className="txt">{s.text}</span>
+              <span className="txt">{text}</span>
             </li>
           ))}
         </ol>

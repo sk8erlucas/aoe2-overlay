@@ -9,6 +9,7 @@ import { downloadJson } from "@/components/StrategyActions";
 import { IMPORT_STORAGE_KEY } from "@/components/editor/imported";
 import { civLabel, mapLabel } from "@/lib/labels";
 import { decodeStrategyPayload, payloadFromHash } from "@/lib/transfer";
+import { useLang, useT } from "./LangProvider";
 
 type State =
   | { status: "loading" }
@@ -16,15 +17,11 @@ type State =
   | { status: "error"; error: "format" | "invalid" }
   | { status: "ok"; strategy: Strategy };
 
-const ERRORS = {
-  format:
-    "No se pudo leer la estrategia del link: puede estar cortado o venir de una versión más nueva.",
-  invalid: "El link trae datos, pero no tienen el formato de una estrategia.",
-};
-
 /** Lee la estrategia del fragmento del link, la muestra y permite pasarla al editor. */
 export function ImportFromLink() {
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -46,17 +43,16 @@ export function ImportFromLink() {
   }, []);
 
   if (state.status === "loading")
-    return <p className="text-sm text-ink/70">Leyendo la estrategia…</p>;
+    return <p className="text-sm text-ink/70">{t.importLink.reading}</p>;
   if (state.status !== "ok") {
     return (
       <div className="card space-y-3 p-5 text-sm">
-        <p>
-          {state.status === "empty" ? "Este link no trae ninguna estrategia." : ERRORS[state.error]}
-        </p>
+        <p>{state.status === "empty" ? t.importLink.empty : t.importLink[state.error]}</p>
         <p className="text-ink/70">
-          También podés pegar el JSON con <strong>Importar JSON</strong> al{" "}
+          {t.importLink.alsoBefore} <strong>{t.importLink.alsoButton}</strong>{" "}
+          {t.importLink.alsoMiddle}{" "}
           <Link href="/estrategias/nueva" className="underline hover:text-red">
-            crear una estrategia
+            {t.importLink.alsoLink}
           </Link>
           .
         </p>
@@ -77,11 +73,11 @@ export function ImportFromLink() {
   return (
     <div className="space-y-6">
       <section className="card space-y-2 p-5">
-        <p className="label text-xs text-red">{civLabel(s.civilization)}</p>
+        <p className="label text-xs text-red">{civLabel(s.civilization, lang)}</p>
         <h2 className="font-display text-3xl tracking-wide">{s.name}</h2>
         <p className="text-sm text-ink/70">
-          Autor: {s.author}
-          {s.maps?.length ? ` · Mapas: ${s.maps.map(mapLabel).join(", ")}` : ""}
+          {t.importLink.author(s.author)}
+          {s.maps?.length ? t.importLink.maps(s.maps.map((m) => mapLabel(m, lang)).join(", ")) : ""}
         </p>
         {s.description && <p className="text-sm">{s.description}</p>}
         {s.source && (
@@ -92,24 +88,21 @@ export function ImportFromLink() {
               rel="noopener noreferrer nofollow"
               className="underline hover:text-red"
             >
-              Ver la partida original
+              {t.importLink.original}
             </a>
           </p>
         )}
-        <p className="text-xs text-ink/60">
-          Todavía no se guardó nada. Revisala en el editor (los aldeanos por recurso de una partida
-          son estimados) y publicala, o descargá el JSON para usarla en otro lado.
-        </p>
+        <p className="text-xs text-ink/60">{t.importLink.notSaved}</p>
         <div className="flex flex-wrap gap-2 pt-2">
           <button className="btn btn-red" onClick={edit}>
-            Editar y publicar
+            {t.importLink.editPublish}
           </button>
           <button className="btn btn-ghost" onClick={() => downloadJson(s.name, s)}>
-            Descargar JSON
+            {t.importLink.download}
           </button>
         </div>
       </section>
-      <StepTimeline strategy={s} />
+      <StepTimeline strategy={s} lang={lang} />
     </div>
   );
 }

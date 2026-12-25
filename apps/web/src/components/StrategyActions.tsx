@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import type { StrategyDetail } from "@/lib/types";
+import { useT } from "./LangProvider";
 
 export function downloadJson(name: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -16,6 +17,7 @@ export function downloadJson(name: string, data: unknown) {
 
 export function StrategyActions({ s, loggedIn }: { s: StrategyDetail; loggedIn: boolean }) {
   const router = useRouter();
+  const t = useT();
   const [score, setScore] = useState(s.score);
   const [myVote, setMyVote] = useState(s.myVote);
   const [fav, setFav] = useState(s.isFavorite);
@@ -33,7 +35,7 @@ export function StrategyActions({ s, loggedIn }: { s: StrategyDetail; loggedIn: 
     try {
       await fn();
     } catch (e) {
-      setMsg(errorMessage(e));
+      setMsg(errorMessage(e, t));
     } finally {
       setBusy(false);
     }
@@ -58,7 +60,7 @@ export function StrategyActions({ s, loggedIn }: { s: StrategyDetail; loggedIn: 
             className={`px-3 py-1.5 ${myVote === 1 ? "bg-gold" : "hover:bg-ink/5"}`}
             disabled={busy}
             onClick={() => vote(1)}
-            aria-label="Votar a favor"
+            aria-label={t.actions.voteUp}
           >
             ▲
           </button>
@@ -67,7 +69,7 @@ export function StrategyActions({ s, loggedIn }: { s: StrategyDetail; loggedIn: 
             className={`px-3 py-1.5 ${myVote === -1 ? "bg-red text-cream" : "hover:bg-ink/5"}`}
             disabled={busy}
             onClick={() => vote(-1)}
-            aria-label="Votar en contra"
+            aria-label={t.actions.voteDown}
           >
             ▼
           </button>
@@ -85,28 +87,28 @@ export function StrategyActions({ s, loggedIn }: { s: StrategyDetail; loggedIn: 
             })
           }
         >
-          {fav ? "★ Favorita" : "☆ Favorita"}
+          {fav ? "★" : "☆"} {t.actions.favorite}
         </button>
         <a
           className="btn btn-ghost text-xs"
           href={`ageoverlay://strategy/${encodeURIComponent(s.slug)}`}
-          title="Requiere AoE2 Overlay 0.3 o posterior instalado en esta PC"
+          title={t.actions.openInOverlayHint}
         >
-          Abrir en el overlay
+          {t.actions.openInOverlay}
         </a>
         <button className="btn btn-ghost text-xs" onClick={() => downloadJson(s.slug, s.data)}>
-          Exportar JSON
+          {t.common.exportJson}
         </button>
         {s.canEdit && (
           <>
             <Link className="btn btn-ghost text-xs" href={`/estrategias/${s.slug}/editar`}>
-              Editar
+              {t.common.edit}
             </Link>
             <button
               className="btn btn-ghost text-xs text-red"
               disabled={busy}
               onClick={() => {
-                if (!confirm(`¿Borrar "${s.name}"? No se puede deshacer.`)) return;
+                if (!confirm(t.actions.confirmDelete(s.name))) return;
                 void run(async () => {
                   await api(`/api/strategies/${s.id}`, { method: "DELETE" });
                   router.push("/perfil");
@@ -114,7 +116,7 @@ export function StrategyActions({ s, loggedIn }: { s: StrategyDetail; loggedIn: 
                 });
               }}
             >
-              Borrar
+              {t.common.delete}
             </button>
           </>
         )}
@@ -123,17 +125,15 @@ export function StrategyActions({ s, loggedIn }: { s: StrategyDetail; loggedIn: 
           disabled={busy}
           onClick={() => {
             if (!loggedIn) return needLogin();
-            const reason = prompt(
-              "¿Por qué reportás esta estrategia? (spam, contenido ofensivo, copia sin crédito…)",
-            );
+            const reason = prompt(t.actions.reportPrompt);
             if (!reason?.trim()) return;
             void run(async () => {
               await api(`/api/strategies/${s.id}/report`, { method: "POST", body: { reason } });
-              setMsg("Gracias, un moderador lo va a revisar.");
+              setMsg(t.actions.reported);
             });
           }}
         >
-          Reportar
+          {t.actions.report}
         </button>
       </div>
       {msg && <p className="text-sm text-red">{msg}</p>}

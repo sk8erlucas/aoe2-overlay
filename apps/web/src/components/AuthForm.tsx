@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { safeNext } from "@/lib/safe-next";
+import { useT } from "./LangProvider";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const params = useSearchParams();
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const register = mode === "register";
@@ -33,7 +35,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       });
       window.location.assign(url);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(errorMessage(err, t));
       setBusy(false);
     }
   };
@@ -42,7 +44,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     if (register && data.password !== data.password2) {
-      setError("Las contraseñas no coinciden");
+      setError(t.auth.mismatch);
       return;
     }
     setBusy(true);
@@ -57,12 +59,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       // Navegación completa: así el header (layout en caché) muestra la sesión nueva.
       window.location.assign(safeNext(params.get("next")));
     } catch (err) {
-      const msg = errorMessage(err);
+      const msg = errorMessage(err, t);
       setError(
         /invalid email or password/i.test(msg)
-          ? "Email o contraseña incorrectos"
+          ? t.auth.wrong
           : /already exists/i.test(msg)
-            ? "Ya existe una cuenta con ese email"
+            ? t.auth.exists
             : msg,
       );
       setBusy(false);
@@ -72,11 +74,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   return (
     <form onSubmit={submit} className="card mx-auto max-w-md space-y-4 p-6">
       <h1 className="font-display text-4xl tracking-wide">
-        {register ? "CREAR CUENTA" : "INGRESAR"}
+        {register ? t.auth.registerTitle : t.auth.loginTitle}
       </h1>
       {register && (
         <label className="block text-sm">
-          <span className="label text-xs text-ink/60">Nombre o nick</span>
+          <span className="label text-xs text-ink/60">{t.auth.name}</span>
           <input
             className="field mt-1"
             name="name"
@@ -87,11 +89,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </label>
       )}
       <label className="block text-sm">
-        <span className="label text-xs text-ink/60">Email</span>
+        <span className="label text-xs text-ink/60">{t.auth.email}</span>
         <input className="field mt-1" name="email" type="email" required autoComplete="email" />
       </label>
       <label className="block text-sm">
-        <span className="label text-xs text-ink/60">Contraseña</span>
+        <span className="label text-xs text-ink/60">{t.auth.password}</span>
         <input
           className="field mt-1"
           name="password"
@@ -103,7 +105,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </label>
       {register && (
         <label className="block text-sm">
-          <span className="label text-xs text-ink/60">Repetir contraseña</span>
+          <span className="label text-xs text-ink/60">{t.auth.password2}</span>
           <input
             className="field mt-1"
             name="password2"
@@ -120,7 +122,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </p>
       )}
       <button className="btn btn-red w-full" disabled={busy}>
-        {busy ? "…" : register ? "Crear cuenta" : "Ingresar"}
+        {busy ? "…" : register ? t.auth.register : t.auth.login}
       </button>
       {discord && (
         <button
@@ -129,22 +131,22 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           disabled={busy}
           onClick={() => void withDiscord()}
         >
-          {register ? "Crear cuenta con Discord" : "Ingresar con Discord"}
+          {register ? t.auth.registerDiscord : t.auth.loginDiscord}
         </button>
       )}
       <p className="text-center text-sm text-ink/70">
         {register ? (
           <>
-            ¿Ya tenés cuenta?{" "}
+            {t.auth.haveAccount}{" "}
             <Link className="text-red underline" href="/ingresar">
-              Ingresá
+              {t.common.signInLink}
             </Link>
           </>
         ) : (
           <>
-            ¿No tenés cuenta?{" "}
+            {t.auth.noAccount}{" "}
             <Link className="text-red underline" href="/registro">
-              Creala gratis
+              {t.auth.createFree}
             </Link>
           </>
         )}

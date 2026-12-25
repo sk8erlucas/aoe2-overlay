@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { winrateLabel } from "@/lib/types";
+import { useT } from "./LangProvider";
 
 /** Winrate reportado por los usuarios y botones para sumar una partida. */
 export function ResultReport({
@@ -17,6 +18,7 @@ export function ResultReport({
   loggedIn: boolean;
   initial: { games: number; wins: number };
 }) {
+  const t = useT();
   const [stats, setStats] = useState(initial);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function ResultReport({
       );
       setSent(true);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(errorMessage(err, t));
     }
   };
 
@@ -40,29 +42,27 @@ export function ResultReport({
     <div className="card space-y-2 p-4 text-sm">
       <p className="font-bold">Winrate</p>
       <p className="text-ink/70">
-        {winrateLabel(stats) ?? "Todavía no hay resultados."}{" "}
-        <span className="text-xs text-ink/50">
-          (lo reportan los usuarios; el overlay lo hace solo si detecta la partida)
-        </span>
+        {winrateLabel(stats, t) ?? t.results.noResults}{" "}
+        <span className="text-xs text-ink/50">{t.results.note}</span>
       </p>
       {sent ? (
-        <p className="text-gold-dark">¡Gracias por reportarlo!</p>
+        <p className="text-gold-dark">{t.results.thanks}</p>
       ) : loggedIn ? (
         <div className="flex gap-2">
-          <span className="self-center text-ink/70">¿La jugaste?</span>
+          <span className="self-center text-ink/70">{t.results.played}</span>
           <button className="btn btn-gold text-xs" onClick={() => void report(true)}>
-            Gané
+            {t.results.won}
           </button>
           <button className="btn btn-ghost text-xs" onClick={() => void report(false)}>
-            Perdí
+            {t.results.lost}
           </button>
         </div>
       ) : (
         <p className="text-ink/70">
           <Link className="text-red underline" href={`/ingresar?next=/estrategias/${slug}`}>
-            Ingresá
+            {t.common.signInLink}
           </Link>{" "}
-          para reportar tus partidas.
+          {t.results.toReport}
         </p>
       )}
       {error && (

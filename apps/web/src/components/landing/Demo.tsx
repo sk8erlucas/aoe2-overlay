@@ -1,17 +1,10 @@
 import { DOWNLOAD_URL } from "@/lib/config";
+import { getT } from "@/lib/i18n/server";
 import { ShowcaseVideo } from "./ShowcaseVideo";
 
-const STEPS = [
-  ["Elegí mapa y civilización", "Te sugiere estrategias para tu civ y el mapa que te tocó."],
-  [
-    "Dale start (o dejá que lo detecte)",
-    "El reloj sigue al del juego y cada paso aparece a su tiempo. Con tu perfil, arranca solo al empezar la partida.",
-  ],
-  ["Seguí el ritmo", "Aldeanos, recursos y lo que viene después, sin salir del juego."],
-];
-
 /** Sección oscura con el video demo del overlay. */
-export function Demo() {
+export async function Demo() {
+  const t = await getT();
   return (
     <section className="showcase-section dark grain" id="demo">
       <div className="frame-rule left" />
@@ -24,19 +17,19 @@ export function Demo() {
       </span>
 
       <header className="showcase-head">
-        <p className="showcase-eyebrow">En 40 segundos</p>
-        <h2 className="showcase-title">Miralo en acción</h2>
+        <p className="showcase-eyebrow">{t.landing.demoEyebrow}</p>
+        <h2 className="showcase-title">{t.landing.demoTitle}</h2>
       </header>
 
       <div className="showcase">
         <ShowcaseVideo
           src="/videos/aoe2-overlay-demo.mp4"
           poster="/videos/aoe2-overlay-demo.webp"
-          label="Demo de AoE2 Overlay: elegir mapa y civilización, jugar con el reloj y ver las estrategias de la comunidad"
+          label={t.landing.demoVideo}
         />
         <div className="showcase-body">
           <ol className="showcase-steps">
-            {STEPS.map(([title, text], i) => (
+            {t.landing.demoSteps3.map(([title, text], i) => (
               <li key={title}>
                 <span className="showcase-num">{i + 1}</span>
                 <div>
@@ -47,7 +40,7 @@ export function Demo() {
             ))}
           </ol>
           <a className="btn btn-gold" href={DOWNLOAD_URL}>
-            ⬇ Descargar para Windows
+            {t.landing.downloadWindows}
           </a>
         </div>
       </div>

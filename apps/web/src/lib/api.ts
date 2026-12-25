@@ -3,6 +3,7 @@
  * `credentials: "include"`) y en el servidor (reenviando la cookie a mano).
  */
 import { API_URL } from "./config";
+import { MESSAGES, type Messages } from "./i18n";
 
 export class ApiError extends Error {
   constructor(
@@ -64,14 +65,14 @@ export async function api<T>(path: string, { body, cookie, headers, ...init }: A
   return data as T;
 }
 
-/** Mensaje legible para mostrar en un formulario. */
-export function errorMessage(e: unknown): string {
+/** Mensaje legible para mostrar en un formulario. Los de la API vienen en español. */
+export function errorMessage(e: unknown, t: Messages = MESSAGES.es): string {
   if (e instanceof ApiError) {
     if (e.issues?.length) {
-      return `${e.message}: ${e.issues.map((i) => `${i.path || "(raíz)"} ${i.message}`).join("; ")}`;
+      return `${e.message}: ${e.issues.map((i) => `${i.path || t.common.root} ${i.message}`).join("; ")}`;
     }
     return e.message;
   }
-  if (e instanceof TypeError) return "No se pudo conectar con la API. ¿Está corriendo?";
-  return e instanceof Error ? e.message : "Error inesperado";
+  if (e instanceof TypeError) return t.common.noApi;
+  return e instanceof Error ? e.message : t.common.unexpected;
 }

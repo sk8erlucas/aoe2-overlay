@@ -6,7 +6,7 @@ import {
   timingCiv,
   type Strategy,
 } from "@age-overlay/shared";
-import { AGE_LABELS } from "@/lib/labels";
+import { MESSAGES, type Lang } from "@/lib/i18n";
 
 const RES = [
   ["food", "🍖"],
@@ -16,10 +16,10 @@ const RES = [
   ["builder", "🔨"],
 ] as const;
 
-export function Note({ text }: { text: string }) {
+export function Note({ text, lang }: { text: string; lang: Lang }) {
   return (
     <>
-      {parseNote(text).map((seg, i) =>
+      {parseNote(text, lang).map((seg, i) =>
         seg.type === "text" ? (
           <span key={i}>{seg.text}</span>
         ) : (
@@ -35,9 +35,12 @@ export function Note({ text }: { text: string }) {
 /** Pasos de la estrategia con el tiempo estimado (el mismo cálculo que usa el overlay). */
 export function StepTimeline({
   strategy,
+  lang,
 }: {
   strategy: Pick<Strategy, "civilization" | "build_order">;
+  lang: Lang;
 }) {
+  const t = MESSAGES[lang];
   const steps = strategy.build_order;
   const times = estimateStepTimes(steps, timingCiv(strategy));
   let lastAge = 0;
@@ -50,21 +53,21 @@ export function StepTimeline({
         return (
           <li key={i} className="relative">
             {newAge && (
-              <p className="label -ml-6 mb-2 pl-6 text-xs text-red">{AGE_LABELS[step.age]}</p>
+              <p className="label -ml-6 mb-2 pl-6 text-xs text-red">{t.labels.ages[step.age]}</p>
             )}
             <span className="absolute top-3 -left-[31px] h-3 w-3 rounded-full border-2 border-red bg-cream" />
             <div className="card p-4">
               <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                 <span
                   className="font-display text-xl text-red tabular-nums"
-                  title="Tiempo de juego en que empieza el paso"
+                  title={t.timeline.startsAt}
                 >
                   {formatClock(times[i] ?? 0)}
                 </span>
-                <span className="font-bold" title="Población total: aldeanos + explorador inicial">
+                <span className="font-bold" title={t.timeline.population}>
                   👥 {populationOf(step)}{" "}
                   <span className="font-normal text-ink/60">
-                    ({step.villager_count} ald. + explorador)
+                    {t.timeline.villagersAndScout(step.villager_count)}
                   </span>
                 </span>
                 <span className="flex gap-3 text-ink/70">
@@ -82,7 +85,7 @@ export function StepTimeline({
               <ul className="list-disc space-y-1 pl-5">
                 {step.notes.map((n, j) => (
                   <li key={j}>
-                    <Note text={n} />
+                    <Note text={n} lang={lang} />
                   </li>
                 ))}
               </ul>

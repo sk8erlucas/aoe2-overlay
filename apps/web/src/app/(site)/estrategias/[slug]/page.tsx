@@ -6,13 +6,9 @@ import { ResultReport } from "@/components/ResultReport";
 import { StepTimeline } from "@/components/StepTimeline";
 import { StrategyActions } from "@/components/StrategyActions";
 import { ApiError } from "@/lib/api";
-import {
-  civLabel,
-  DIFFICULTY_LABELS,
-  MAP_TYPE_LABELS,
-  mapLabel,
-  POSITION_LABELS,
-} from "@/lib/labels";
+import { MESSAGES } from "@/lib/i18n";
+import { getLang } from "@/lib/i18n/server";
+import { civLabel, mapLabel } from "@/lib/labels";
 import { getMe, serverApi } from "@/lib/server";
 import type { StrategyDetail } from "@/lib/types";
 
@@ -34,31 +30,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function StrategyPage({ params }: Props) {
   const { slug } = await params;
-  const [s, me] = await Promise.all([load(slug), getMe()]);
+  const [s, me, lang] = await Promise.all([load(slug), getMe(), getLang()]);
+  const t = MESSAGES[lang];
   const d = s.data;
+  const L = t.labels;
 
   const facts: [string, string][] = [
-    ["Civilización", civLabel(s.civilization)],
-    ["Mapas", s.maps.map(mapLabel).join(", ") || "—"],
-    ["Tipo de mapa", s.mapTypes.map((t) => MAP_TYPE_LABELS[t] ?? t).join(", ") || "Cualquiera"],
-    ["Posición", s.positions.map((p) => POSITION_LABELS[p] ?? p).join(", ") || "Cualquiera"],
-    ["Dificultad", s.difficulty ? (DIFFICULTY_LABELS[s.difficulty] ?? s.difficulty) : "—"],
-    ["Rivales ideales", (d.vs_civilizations ?? []).length ? civLabel(d.vs_civilizations!) : "—"],
+    [t.strategy.civ, civLabel(s.civilization, lang)],
+    [t.strategy.maps, s.maps.map((m) => mapLabel(m, lang)).join(", ") || "—"],
+    [t.strategy.mapType, s.mapTypes.map((m) => L.mapTypes[m] ?? m).join(", ") || t.common.any],
+    [t.strategy.position, s.positions.map((p) => L.positions[p] ?? p).join(", ") || t.common.any],
+    [t.strategy.difficulty, s.difficulty ? (L.difficulties[s.difficulty] ?? s.difficulty) : "—"],
+    [
+      t.strategy.vsCivs,
+      (d.vs_civilizations ?? []).length ? civLabel(d.vs_civilizations!, lang) : "—",
+    ],
   ];
 
   return (
     <article className="grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
         <Link href="/estrategias" className="label text-xs text-ink/60 hover:text-red">
-          ← Estrategias
+          {t.strategy.back}
         </Link>
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="label text-xs text-red">{civLabel(s.civilization)}</span>
-            {s.verified && <span className="label text-xs text-gold-dark">✔ Verificada</span>}
+            <span className="label text-xs text-red">{civLabel(s.civilization, lang)}</span>
+            {s.verified && (
+              <span className="label text-xs text-gold-dark">{t.common.verified}</span>
+            )}
             {s.visibility !== "public" && (
               <span className="label text-xs text-red">
-                {s.visibility === "unlisted" ? "No listada" : "Oculta por moderación"}
+                {s.visibility === "unlisted" ? t.common.unlisted : t.common.hiddenByModeration}
               </span>
             )}
           </div>
@@ -67,20 +70,22 @@ export default async function StrategyPage({ params }: Props) {
           </h1>
           {s.description && <p className="max-w-2xl text-ink/75">{s.description}</p>}
           <p className="text-sm text-ink/60">
-            por <strong>{s.authorName}</strong>
-            {s.author && s.author.name !== s.authorName && <> · subida por {s.author.name}</>}
+            {t.common.by} <strong>{s.authorName}</strong>
+            {s.author && s.author.name !== s.authorName && (
+              <> · {t.common.uploadedBy(s.author.name)}</>
+            )}
             {d.source && (
               <>
                 {" · "}
                 <a className="underline" href={d.source} target="_blank" rel="noreferrer nofollow">
-                  fuente original
+                  {t.strategy.source}
                 </a>
               </>
             )}
           </p>
           {s.basedOn && (
             <p className="text-sm text-ink/60">
-              Basada en{" "}
+              {t.strategy.basedOn}{" "}
               <Link className="underline" href={`/estrategias/${s.basedOn.slug}`}>
                 {s.basedOn.name}
               </Link>
@@ -90,13 +95,9 @@ export default async function StrategyPage({ params }: Props) {
         </header>
 
         <section>
-          <h2 className="label mb-4 text-sm text-red">Pasos · {s.stepCount}</h2>
-          <StepTimeline strategy={d} />
-          <p className="mt-4 text-xs text-ink/50">
-            Cada tiempo indica cuándo empieza el paso, en tiempo de juego. Si el autor no lo cargó,
-            se estima con los aldeanos, el telar y otras tecnologías del centro urbano, los avances
-            de edad y los bonus de la civilización, igual que en el overlay.
-          </p>
+          <h2 className="label mb-4 text-sm text-red">{t.strategy.steps(s.stepCount)}</h2>
+          <StepTimeline strategy={d} lang={lang} />
+          <p className="mt-4 text-xs text-ink/50">{t.strategy.timesNote}</p>
         </section>
 
         <Comments strategyId={s.id} slug={s.slug} loggedIn={!!me} />
@@ -127,26 +128,20 @@ export default async function StrategyPage({ params }: Props) {
           initial={{ games: s.games, wins: s.wins }}
         />
         <div className="card space-y-2 p-4 text-sm">
-          <p className="font-bold">¿La querés cambiar?</p>
-          <p className="text-ink/70">
-            Hacé tu propia variante: se copia la estrategia, la editás y se publica con un link a
-            esta.
-          </p>
+          <p className="font-bold">{t.strategy.changeTitle}</p>
+          <p className="text-ink/70">{t.strategy.changeText}</p>
           <Link
             href={`/estrategias/nueva?basada-en=${encodeURIComponent(s.slug)}`}
             className="btn btn-ghost w-full text-xs"
           >
-            Hacer una variante
+            {t.strategy.makeVariant}
           </Link>
         </div>
         <div className="card space-y-2 p-4 text-sm">
-          <p className="font-bold">¿Usarla en el juego?</p>
-          <p className="text-ink/70">
-            Con el overlay instalado, tocá &quot;Abrir en el overlay&quot;: la estrategia queda
-            elegida. Las públicas también se sincronizan solas.
-          </p>
+          <p className="font-bold">{t.strategy.useTitle}</p>
+          <p className="text-ink/70">{t.strategy.useText}</p>
           <Link href="/descargar" className="btn btn-gold w-full text-xs">
-            Descargar overlay
+            {t.strategy.downloadOverlay}
           </Link>
         </div>
       </aside>

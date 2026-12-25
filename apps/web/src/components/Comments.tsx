@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import type { Comment } from "@/lib/types";
-
-const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" });
+import { useT } from "./LangProvider";
 
 /** Comentarios de una estrategia: se cargan en el navegador (no frenan la página). */
 export function Comments({
@@ -17,6 +16,8 @@ export function Comments({
   slug: string;
   loggedIn: boolean;
 }) {
+  const t = useT();
+  const dateFormat = new Intl.DateTimeFormat(t.common.dateLocale, { dateStyle: "medium" });
   const [items, setItems] = useState<Comment[] | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,31 +42,32 @@ export function Comments({
       setItems((prev) => [...(prev ?? []), c]);
       setText("");
     } catch (err) {
-      setError(errorMessage(err));
+      setError(errorMessage(err, t));
     } finally {
       setBusy(false);
     }
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm("¿Borrar el comentario?")) return;
+    if (!window.confirm(t.comments.confirmDelete)) return;
     try {
       await api(`/api/comments/${id}`, { method: "DELETE" });
       setItems((prev) => prev?.filter((c) => c.id !== id) ?? null);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(errorMessage(err, t));
     }
   };
 
   return (
     <section className="space-y-4">
       <h2 className="label text-sm text-red">
-        Comentarios{items && items.length > 0 ? ` · ${items.length}` : ""}
+        {t.comments.title}
+        {items && items.length > 0 ? ` · ${items.length}` : ""}
       </h2>
       {items === null ? (
-        <p className="text-sm text-ink/50">Cargando…</p>
+        <p className="text-sm text-ink/50">{t.common.loading}</p>
       ) : items.length === 0 ? (
-        <p className="text-sm text-ink/60">Todavía nadie comentó. ¿La probaste?</p>
+        <p className="text-sm text-ink/60">{t.comments.empty}</p>
       ) : (
         <ul className="space-y-3">
           {items.map((c) => (
@@ -77,7 +79,7 @@ export function Comments({
                 </span>
                 {c.canDelete && (
                   <button className="hover:text-red" onClick={() => void remove(c.id)}>
-                    Borrar
+                    {t.common.delete}
                   </button>
                 )}
               </div>
@@ -89,11 +91,11 @@ export function Comments({
       {loggedIn ? (
         <form className="space-y-2" onSubmit={send}>
           <label className="block text-sm">
-            <span className="sr-only">Tu comentario</span>
+            <span className="sr-only">{t.comments.yours}</span>
             <textarea
               className="field min-h-24"
               maxLength={1000}
-              placeholder="Contá cómo te fue, qué cambiarías o contra qué funciona"
+              placeholder={t.comments.placeholder}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
@@ -104,15 +106,15 @@ export function Comments({
             </p>
           )}
           <button className="btn btn-red text-xs" disabled={busy || !text.trim()}>
-            {busy ? "Enviando…" : "Comentar"}
+            {busy ? t.comments.sending : t.comments.send}
           </button>
         </form>
       ) : (
         <p className="text-sm text-ink/70">
           <Link className="text-red underline" href={`/ingresar?next=/estrategias/${slug}`}>
-            Ingresá
+            {t.common.signInLink}
           </Link>{" "}
-          para comentar.
+          {t.comments.toComment}
         </p>
       )}
     </section>

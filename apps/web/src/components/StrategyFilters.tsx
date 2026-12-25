@@ -3,11 +3,14 @@
 import { MAP_TYPES, POSITIONS } from "@age-overlay/shared";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { civsByName, MAP_TYPE_LABELS, mapsByName, POSITION_LABELS } from "@/lib/labels";
+import { civsByName, mapsByName } from "@/lib/labels";
+import { useLang, useT } from "./LangProvider";
 
 /** Filtros del listado: cada cambio actualiza la URL (y la página se vuelve a renderizar). */
 export function StrategyFilters() {
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
   const pathname = usePathname();
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
@@ -43,7 +46,7 @@ export function StrategyFilters() {
         value={params.get(key) ?? ""}
         onChange={(e) => set(key, e.target.value)}
       >
-        <option value="">Todos</option>
+        <option value="">{t.filters.all}</option>
         {options.map(([value, text]) => (
           <option key={value} value={value}>
             {text}
@@ -64,47 +67,47 @@ export function StrategyFilters() {
     >
       <div className="text-sm md:col-span-2">
         <label htmlFor="strategy-search" className="label text-xs text-ink/60">
-          Buscar
+          {t.filters.search}
         </label>
         <div className="mt-1 flex gap-2">
           <input
             id="strategy-search"
             name="q"
             className="field min-w-0"
-            placeholder="Nombre de la estrategia"
+            placeholder={t.filters.searchPlaceholder}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           <button type="submit" className="btn btn-ghost shrink-0 text-xs">
-            Buscar
+            {t.filters.search}
           </button>
         </div>
       </div>
       {select(
         "civ",
-        "Civilización",
-        civsByName.map((c) => [c.name.en, c.name.es]),
+        t.filters.civ,
+        civsByName(lang).map((c) => [c.name.en, c.name[lang]]),
       )}
       {select(
         "map",
-        "Mapa",
-        mapsByName.map((m) => [m.id, m.name.es]),
+        t.filters.map,
+        mapsByName(lang).map((m) => [m.id, m.name[lang]]),
       )}
       {select(
         "mapType",
-        "Tipo de mapa",
-        MAP_TYPES.map((t) => [t, MAP_TYPE_LABELS[t] ?? t]),
+        t.filters.mapType,
+        MAP_TYPES.map((m) => [m, t.labels.mapTypes[m] ?? m]),
       )}
       {select(
         "position",
-        "Posición",
-        POSITIONS.map((p) => [p, POSITION_LABELS[p] ?? p]),
+        t.filters.position,
+        POSITIONS.map((p) => [p, t.labels.positions[p] ?? p]),
       )}
       <div className="flex flex-wrap items-center gap-2 md:col-span-6">
-        <span className="label text-xs text-ink/60">Orden:</span>
+        <span className="label text-xs text-ink/60">{t.filters.order}</span>
         {[
-          ["top", "Más votadas"],
-          ["new", "Más nuevas"],
+          ["top", t.filters.top],
+          ["new", t.filters.new],
         ].map(([value, text]) => (
           <button
             key={value}
@@ -118,7 +121,7 @@ export function StrategyFilters() {
         ))}
         {hasFilters && (
           <button type="button" onClick={clearFilters} className="btn btn-ghost text-xs">
-            Limpiar filtros
+            {t.filters.clear}
           </button>
         )}
       </div>
