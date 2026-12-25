@@ -89,7 +89,7 @@ export const reportRoutes: FastifyPluginAsyncZod<{
     async (req) => {
       const me = await session.requireModerator(req);
       const [report] = await db.select().from(reports).where(eq(reports.id, req.params.id));
-      if (!report) throw new HttpError(404, "Reporte no encontrado");
+      if (!report) throw new HttpError(404, "REPORT_NOT_FOUND", "Reporte no encontrado");
 
       await db.transaction(async (tx) => {
         await tx

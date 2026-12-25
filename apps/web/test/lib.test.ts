@@ -11,9 +11,38 @@ describe("buildQuery", () => {
 });
 
 describe("errorMessage", () => {
-  it("incluye los problemas de validación", () => {
-    const e = new ApiError(400, "Datos inválidos", [{ path: "/name", message: "requerido" }]);
-    expect(errorMessage(e)).toBe("Datos inválidos: /name requerido");
+  it("incluye los problemas de validación, traducidos por su código", () => {
+    const e = new ApiError(
+      400,
+      "Datos inválidos",
+      [
+        { path: "/name", message: "Too small", code: "too_small", origin: "string", minimum: 1 },
+        { path: "/reason", message: "Too big", code: "too_big", origin: "string", maximum: 500 },
+        { path: "", message: "algo raro" },
+      ],
+      "INVALID_DATA",
+    );
+    expect(errorMessage(e)).toBe(
+      "Datos inválidos: name no puede estar vacío; reason puede tener como mucho 500 caracteres; (raíz) algo raro",
+    );
+    expect(errorMessage(e, MESSAGES.en)).toBe(
+      "Invalid data: name can't be empty; reason can have at most 500 characters; (root) algo raro",
+    );
+  });
+
+  it("traduce los errores de la API y de Better Auth por su código", () => {
+    const notFound = new ApiError(404, "Estrategia no encontrada", undefined, "STRATEGY_NOT_FOUND");
+    expect(errorMessage(notFound, MESSAGES.en)).toBe("Strategy not found");
+    const wrong = new ApiError(
+      401,
+      "Invalid email or password",
+      undefined,
+      "INVALID_EMAIL_OR_PASSWORD",
+    );
+    expect(errorMessage(wrong)).toBe("Email o contraseña incorrectos");
+    expect(errorMessage(new ApiError(429, "Rate limit exceeded"), MESSAGES.en)).toMatch(/Too many/);
+    // Un código desconocido deja el mensaje original.
+    expect(errorMessage(new ApiError(400, "Otro", undefined, "toString"))).toBe("Otro");
   });
 
   it("explica cuando la API no responde", () => {

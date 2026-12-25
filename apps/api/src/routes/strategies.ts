@@ -60,13 +60,17 @@ export function buildListFilters(query: z.infer<typeof listQuery>): SQL[] {
 export const strategyRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, session }) => {
   async function findById(id: string) {
     const [row] = await db.select().from(strategies).where(eq(strategies.id, id)).limit(1);
-    if (!row) throw new HttpError(404, "Estrategia no encontrada");
+    if (!row) throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
     return row;
   }
 
   function assertCanEdit(row: typeof strategies.$inferSelect, me: SessionUser) {
     if (row.authorId !== me.id && !isStaff(me)) {
-      throw new HttpError(403, "Solo el autor o un moderador puede modificarla");
+      throw new HttpError(
+        403,
+        "NOT_STRATEGY_OWNER",
+        "Solo el autor o un moderador puede modificarla",
+      );
     }
   }
 
@@ -75,7 +79,8 @@ export const strategyRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, ses
     me: SessionUser,
     favorite: boolean,
   ) {
-    if (!canSee(row, me)) throw new HttpError(404, "Estrategia no encontrada");
+    if (!canSee(row, me))
+      throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
     if (favorite) {
       await db
         .insert(favorites)
@@ -192,7 +197,8 @@ export const strategyRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, ses
         .from(strategies)
         .where(eq(strategies.slug, req.params.slug))
         .limit(1);
-      if (!row || !canSee(row, me)) throw new HttpError(404, "Estrategia no encontrada");
+      if (!row || !canSee(row, me))
+        throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
       return detail(row, me);
     },
   );
@@ -211,7 +217,7 @@ export const strategyRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, ses
       const me = await session.requireUser(req);
       const { visibility, basedOnId, ...data } = req.body;
       if (basedOnId && !canSee(await findById(basedOnId), me)) {
-        throw new HttpError(404, "Estrategia no encontrada");
+        throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
       }
       const [row] = await db
         .insert(strategies)
@@ -298,7 +304,8 @@ export const strategyRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, ses
     async (req) => {
       const me = await session.requireUser(req);
       const row = await findById(req.params.id);
-      if (!canSee(row, me)) throw new HttpError(404, "Estrategia no encontrada");
+      if (!canSee(row, me))
+        throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
       const { value } = req.body;
 
       const score = await db.transaction(async (tx) => {
@@ -370,7 +377,7 @@ export const strategyRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, ses
         .from(strategies)
         .where(eq(strategies.slug, req.params.slug))
         .limit(1);
-      if (!row) throw new HttpError(404, "Estrategia no encontrada");
+      if (!row) throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
       return setFavorite(row, me, req.body.favorite);
     },
   );
@@ -390,7 +397,8 @@ export const strategyRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, ses
     async (req, reply) => {
       const me = await session.requireUser(req);
       const row = await findById(req.params.id);
-      if (!canSee(row, me)) throw new HttpError(404, "Estrategia no encontrada");
+      if (!canSee(row, me))
+        throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
       const [report] = await db
         .insert(reports)
         .values({ strategyId: row.id, reporterId: me.id, reason: req.body.reason })

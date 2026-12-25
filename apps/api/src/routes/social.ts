@@ -30,7 +30,8 @@ export const socialRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, sessi
 
   async function visibleBy(where: SQL, me: SessionUser | null) {
     const [row] = await db.select().from(strategies).where(where).limit(1);
-    if (!row || !canSee(row, me)) throw new HttpError(404, "Estrategia no encontrada");
+    if (!row || !canSee(row, me))
+      throw new HttpError(404, "STRATEGY_NOT_FOUND", "Estrategia no encontrada");
     return row;
   }
 
@@ -175,9 +176,13 @@ export const socialRoutes: FastifyPluginAsyncZod<Deps> = async (app, { db, sessi
     async (req, reply) => {
       const me = await session.requireUser(req);
       const [c] = await db.select().from(comments).where(eq(comments.id, req.params.id)).limit(1);
-      if (!c) throw new HttpError(404, "Comentario no encontrado");
+      if (!c) throw new HttpError(404, "COMMENT_NOT_FOUND", "Comentario no encontrado");
       if (c.userId !== me.id && !isStaff(me)) {
-        throw new HttpError(403, "Solo el autor o un moderador puede borrarlo");
+        throw new HttpError(
+          403,
+          "NOT_COMMENT_OWNER",
+          "Solo el autor o un moderador puede borrarlo",
+        );
       }
       await db.delete(comments).where(eq(comments.id, c.id));
       return reply.status(204).send(null);

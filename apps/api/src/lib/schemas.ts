@@ -1,9 +1,30 @@
 /** Esquemas Zod de entrada y salida de la API (también generan la documentación OpenAPI). */
-import { MAP_TYPES, POSITIONS } from "@age-overlay/shared";
+import { API_ERROR_CODES, MAP_TYPES, POSITIONS, type ValidationIssue } from "@age-overlay/shared";
 import { z } from "zod";
 import { REPORT_STATUSES, VISIBILITIES } from "../db/schema";
 
-export const errorSchema = z.object({ error: z.string() });
+/** `error`: mensaje en español; `code`: fijo, para traducirlo (ver packages/shared/src/errors.ts). */
+export const errorSchema = z.object({
+  error: z.string(),
+  code: z.enum(API_ERROR_CODES).optional(),
+});
+
+/** Un problema de validación de zod, con los límites que la web usa para traducirlo. */
+export function validationIssue(
+  path: string,
+  message: string | undefined,
+  code: string,
+  params: Record<string, unknown> = {},
+): ValidationIssue {
+  const issue: ValidationIssue = { path, message: message ?? "", code };
+  if (typeof params.origin === "string") issue.origin = params.origin;
+  for (const key of ["minimum", "maximum"] as const) {
+    const n = params[key];
+    if (typeof n === "number" || typeof n === "bigint") issue[key] = Number(n);
+  }
+  if (typeof params.inclusive === "boolean") issue.inclusive = params.inclusive;
+  return issue;
+}
 
 export const idParams = z.object({ id: z.uuid() });
 export const slugParams = z.object({ slug: z.string().min(1).max(100) });

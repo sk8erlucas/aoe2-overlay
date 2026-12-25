@@ -136,6 +136,7 @@ describe("crear, editar y borrar", () => {
       payload: sampleStrategy,
     });
     expect(res.statusCode).toBe(401);
+    expect(json(res)).toEqual({ error: "Tenés que iniciar sesión", code: "LOGIN_REQUIRED" });
   });
 
   it("valida el formato", async () => {
@@ -146,6 +147,11 @@ describe("crear, editar y borrar", () => {
       payload: { ...sampleStrategy, build_order: [] },
     });
     expect(res.statusCode).toBe(400);
+    // La web traduce el problema con `code`, `origin` y `minimum`.
+    expect(json(res)).toMatchObject({
+      code: "INVALID_DATA",
+      issues: [{ path: "/build_order", code: "too_small", origin: "array", minimum: 1 }],
+    });
   });
 
   it("crea", async () => {
@@ -179,6 +185,7 @@ describe("crear, editar y borrar", () => {
       payload: sampleStrategy,
     });
     expect(put.statusCode).toBe(403);
+    expect(json(put).code).toBe("NOT_STRATEGY_OWNER");
     const del = await t.app.inject({
       method: "DELETE",
       url: `/api/strategies/${id}`,
@@ -217,7 +224,9 @@ describe("crear, editar y borrar", () => {
       headers: { cookie: alice },
     });
     expect(res.statusCode).toBe(204);
-    expect((await t.app.inject(`/api/strategies/${slug}`)).statusCode).toBe(404);
+    const gone = await t.app.inject(`/api/strategies/${slug}`);
+    expect(gone.statusCode).toBe(404);
+    expect(json(gone).code).toBe("STRATEGY_NOT_FOUND");
   });
 });
 
