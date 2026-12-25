@@ -28,7 +28,6 @@ Quedan anotadas por si el uso lo justifica. No hace falta hacer ninguna para que
 
 **Producto**
 
-- Web en inglés (el overlay ya está en español e inglés)
 - Login con Steam (Better Auth no lo trae; Steam usa OpenID 2.0)
 - Login con Discord: el código está listo; solo hay que crear la app y cargar `DISCORD_CLIENT_ID` y `DISCORD_CLIENT_SECRET` ([deploy-dokploy.md](deploy-dokploy.md))
 - Íconos propios para los pasos (hoy se muestran como texto)

@@ -4,6 +4,7 @@
 // mouse también está en la tabla de cada gráfico.
 import { axisTicks } from "@age-overlay/shared";
 import { useState } from "react";
+import { useT } from "./LangProvider";
 
 /** `short` es la etiqueta del eje, donde hay poco lugar. */
 export type ChartPoint = { label: string; short: string; values: number[] };
@@ -21,7 +22,6 @@ type TimeChartProps = {
 const COLORS = ["var(--color-red)", "var(--color-gold-dark)"];
 const color = (i: number) => COLORS[i] ?? "var(--color-ink)";
 const percent = (v: number) => `${v * 100}%`;
-const format = (v: number) => v.toLocaleString("es-AR");
 
 export function TimeChart({
   title,
@@ -30,8 +30,10 @@ export function TimeChart({
   kind = "line",
   stacked = false,
 }: TimeChartProps) {
+  const t = useT();
+  const format = (v: number) => v.toLocaleString(t.common.dateLocale);
   const [active, setActive] = useState<number | null>(null);
-  if (points.length === 0) return <p className="chart-empty">Todavía no hay datos.</p>;
+  if (points.length === 0) return <p className="chart-empty">{t.stats.empty}</p>;
 
   const last = points.length - 1;
   // Otro período puede tener menos puntos que el que se estaba mirando.
@@ -82,7 +84,7 @@ export function TimeChart({
         <div
           className="chart-plot"
           role="group"
-          aria-label={`${title}. Usá las flechas para recorrer los días.`}
+          aria-label={`${title}. ${t.stats.browse}`}
           tabIndex={0}
           onPointerMove={follow}
           onPointerDown={follow}
@@ -158,12 +160,12 @@ export function TimeChart({
         </div>
       </div>
       <details className="chart-table">
-        <summary>Ver como tabla</summary>
+        <summary>{t.stats.asTable}</summary>
         <div className="max-h-72 overflow-auto">
           <table>
             <thead>
               <tr>
-                <th scope="col">Fecha</th>
+                <th scope="col">{t.stats.date}</th>
                 {names.map((name) => (
                   <th key={name} scope="col">
                     {name}

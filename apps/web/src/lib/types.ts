@@ -1,3 +1,4 @@
+import type { Messages } from "./i18n";
 /** Tipos de las respuestas de la API (ver apps/api/src/lib/schemas.ts). */
 import type { Strategy } from "@age-overlay/shared";
 
@@ -52,10 +53,12 @@ export interface Comment {
 }
 
 /** "62% de 13 partidas", o null si todavía no hay resultados. */
-export function winrateLabel(s: Pick<StrategySummary, "games" | "wins">): string | null {
+export function winrateLabel(
+  s: Pick<StrategySummary, "games" | "wins">,
+  t: Messages,
+): string | null {
   if (s.games === 0) return null;
-  const pct = Math.round((s.wins / s.games) * 100);
-  return `${pct}% de ${s.games} ${s.games === 1 ? "partida" : "partidas"}`;
+  return t.common.winrate(Math.round((s.wins / s.games) * 100), s.games);
 }
 
 export interface StrategyList {

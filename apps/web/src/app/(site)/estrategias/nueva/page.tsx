@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { StrategyEditor } from "@/components/editor/StrategyEditor";
+import { getT } from "@/lib/i18n/server";
 import { getMe, serverApi } from "@/lib/server";
 import type { StrategyDetail } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Crear estrategia" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT()).strategy.newMeta };
+}
 
 type Props = { searchParams: Promise<{ "basada-en"?: string; importada?: string }> };
 
@@ -16,7 +19,7 @@ export default async function NewStrategyPage({ searchParams }: Props) {
   const params = await searchParams;
   const base = params["basada-en"];
   const imported = !base && params.importada === "1";
-  const me = await getMe();
+  const [me, t] = await Promise.all([getMe(), getT()]);
   if (!me) {
     const next = base
       ? `/estrategias/nueva?basada-en=${encodeURIComponent(base)}`
@@ -33,12 +36,12 @@ export default async function NewStrategyPage({ searchParams }: Props) {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-5xl tracking-wide">
-        {basedOn ? "NUEVA VARIANTE" : "NUEVA ESTRATEGIA"}
+        {basedOn ? t.strategy.newVariantTitle : t.strategy.newTitle}
       </h1>
       {basedOn && (
         <p className="text-sm text-ink/70">
-          Basada en <strong>{basedOn.name}</strong>. La original sigue igual; esta se publica a tu
-          nombre y muestra el link a la original.
+          {t.strategy.basedOnBefore} <strong>{basedOn.name}</strong>
+          {t.strategy.basedOnAfter}
         </p>
       )}
       <StrategyEditor authorName={me.name} basedOn={basedOn} imported={imported} />

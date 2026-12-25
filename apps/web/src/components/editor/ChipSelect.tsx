@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "../LangProvider";
+
 /** Selector de varios valores: un <select> para agregar y chips para quitar. */
 export function ChipSelect({
   label,
@@ -14,6 +16,7 @@ export function ChipSelect({
   onChange: (value: string[]) => void;
   emptyText: string;
 }) {
+  const t = useT();
   const labelOf = (v: string) =>
     options.find((o) => o.value.toLowerCase() === v.toLowerCase())?.label ?? v;
   const remaining = options.filter(
@@ -31,7 +34,7 @@ export function ChipSelect({
             type="button"
             className="rounded-full bg-red/10 px-2.5 py-0.5 text-red hover:bg-red/20"
             onClick={() => onChange(value.filter((x) => x !== v))}
-            title="Quitar"
+            title={t.chip.remove}
           >
             {labelOf(v)} ×
           </button>
@@ -42,7 +45,7 @@ export function ChipSelect({
         value=""
         onChange={(e) => e.target.value && onChange([...value, e.target.value])}
       >
-        <option value="">+ Agregar…</option>
+        <option value="">{t.chip.add}</option>
         {remaining.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

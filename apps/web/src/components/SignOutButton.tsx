@@ -1,8 +1,10 @@
 "use client";
 
 import { api } from "@/lib/api";
+import { useT } from "./LangProvider";
 
 export function SignOutButton() {
+  const t = useT();
   return (
     <button
       className="btn btn-ghost text-xs"
@@ -11,7 +13,7 @@ export function SignOutButton() {
         window.location.assign("/");
       }}
     >
-      Salir
+      {t.nav.signOut}
     </button>
   );
 }

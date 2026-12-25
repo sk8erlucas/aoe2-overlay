@@ -1,15 +1,10 @@
 import { REPLAYS_REPO, replaysLink } from "@/lib/config";
+import { getT } from "@/lib/i18n/server";
 import { ShowcaseVideo } from "./ShowcaseVideo";
 
-const POINTS = [
-  "Mirá cualquier partida en el mapa con los gráficos del juego: cada civilización con su arquitectura, aldeanos trabajando y ejércitos en marcha.",
-  "Buscá a cualquier jugador y abrí sus partidas online, sin subir nada. O subí tu archivo .aoe2record.",
-  "Analizá a cada jugador: APM, cuándo avanzó de edad y su build order completo.",
-  "Copiá la partida como texto para preguntarle a una IA qué pasó.",
-];
-
 /** Proyecto hermano: AoE2 Replays, con su video. Los links llevan UTM para medir las visitas. */
-export function ReplaysShowcase() {
+export async function ReplaysShowcase() {
+  const t = await getT();
   return (
     <section className="showcase-section dark grain" id="replays">
       <div className="frame-rule left" />
@@ -18,39 +13,34 @@ export function ReplaysShowcase() {
         05 / 05
       </span>
       <span className="side-label right" style={{ top: "50%" }}>
-        Más herramientas
+        {t.landing.moreTools}
       </span>
 
       <header className="showcase-head">
-        <p className="showcase-eyebrow">Más herramientas</p>
+        <p className="showcase-eyebrow">{t.landing.moreTools}</p>
         <h2 className="showcase-title">AoE2 Replays</h2>
-        <p className="showcase-lead">
-          Reviví tus partidas de Age of Empires II: mirá qué hizo cada jugador y cuándo.
-        </p>
+        <p className="showcase-lead">{t.landing.replaysLead}</p>
       </header>
 
       <div className="showcase reverse">
         <ShowcaseVideo
           src="/videos/aoe2-replays-demo.mp4"
           poster="/videos/aoe2-replays-demo.webp"
-          label="Demo de AoE2 Replays: una partida reproducida en el mapa y el análisis de cada jugador"
+          label={t.landing.replaysVideo}
         />
         <div className="showcase-body">
           <ul className="showcase-points">
-            {POINTS.map((p) => (
+            {t.landing.replaysPoints.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
-          <p className="showcase-text">
-            Gratis, en el navegador y de código abierto. Es otro proyecto de fans, hecho por el
-            mismo equipo.
-          </p>
+          <p className="showcase-text">{t.landing.replaysText}</p>
           <div className="flex flex-wrap gap-3">
             <a className="btn btn-gold" href={replaysLink("/")}>
-              Abrir AoE2 Replays
+              {t.landing.openReplays}
             </a>
             <a className="btn btn-ghost" href={REPLAYS_REPO} target="_blank" rel="noreferrer">
-              Ver el código
+              {t.landing.seeCode}
             </a>
           </div>
         </div>

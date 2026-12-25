@@ -3,15 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { StrategyCard } from "@/components/StrategyCard";
+import { getT } from "@/lib/i18n/server";
 import { getMe, serverApi } from "@/lib/server";
 import type { StrategySummary } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Mi perfil" };
-
-const ROLE_LABELS = { user: "Jugador", moderator: "Moderador", admin: "Administrador" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT()).profile.metaTitle };
+}
 
 export default async function ProfilePage() {
-  const me = await getMe();
+  const [me, t] = await Promise.all([getMe(), getT()]);
   if (!me) redirect("/ingresar?next=/perfil");
 
   const [mine, favs] = await Promise.all([
@@ -33,29 +34,29 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-10">
       <header>
-        <p className="label text-xs text-red">{ROLE_LABELS[me.role]}</p>
+        <p className="label text-xs text-red">{t.labels.roles[me.role]}</p>
         <h1 className="font-display text-5xl tracking-wide uppercase">{me.name}</h1>
         <p className="text-sm text-ink/60">{me.email}</p>
       </header>
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="label text-sm text-red">Mis estrategias · {mine.items.length}</h2>
+          <h2 className="label text-sm text-red">{t.profile.mine(mine.items.length)}</h2>
           <Link className="btn btn-red text-xs" href="/estrategias/nueva">
-            + Crear
+            {t.profile.create}
           </Link>
         </div>
-        {grid(mine.items, "Todavía no publicaste estrategias.")}
+        {grid(mine.items, t.profile.mineEmpty)}
       </section>
 
       <section className="space-y-4">
-        <h2 className="label text-sm text-red">Favoritas · {favs.items.length}</h2>
+        <h2 className="label text-sm text-red">{t.profile.favorites(favs.items.length)}</h2>
         {grid(
           favs.items,
           <>
-            Marcá estrategias con ☆ para tenerlas a mano.{" "}
+            {t.profile.favoritesEmpty}{" "}
             <Link className="text-red underline" href="/estrategias">
-              Explorar
+              {t.profile.explore}
             </Link>
           </>,
         )}

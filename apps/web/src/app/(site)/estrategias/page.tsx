@@ -4,10 +4,13 @@ import { Suspense } from "react";
 import { StrategyCard } from "@/components/StrategyCard";
 import { StrategyFilters } from "@/components/StrategyFilters";
 import { buildQuery, errorMessage } from "@/lib/api";
+import { getT } from "@/lib/i18n/server";
 import { serverApi } from "@/lib/server";
 import type { StrategyList } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Estrategias" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT()).strategies.metaTitle };
+}
 
 const KEYS = ["civ", "map", "mapType", "position", "q", "sort", "page"] as const;
 
@@ -16,7 +19,7 @@ export default async function StrategiesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const raw = await searchParams;
+  const [raw, t] = await Promise.all([searchParams, getT()]);
   const query = Object.fromEntries(
     KEYS.map((k) => [k, typeof raw[k] === "string" ? raw[k] : undefined]),
   ) as Record<(typeof KEYS)[number], string | undefined>;
@@ -28,7 +31,7 @@ export default async function StrategiesPage({
       `/api/strategies${buildQuery({ ...query, pageSize: 24 })}`,
     );
   } catch (e) {
-    error = errorMessage(e);
+    error = errorMessage(e, t);
   }
 
   const page = list?.page ?? 1;
@@ -40,11 +43,11 @@ export default async function StrategiesPage({
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="label text-xs text-red">Comunidad</p>
-          <h1 className="font-display text-5xl tracking-wide md:text-6xl">ESTRATEGIAS</h1>
+          <p className="label text-xs text-red">{t.strategies.eyebrow}</p>
+          <h1 className="font-display text-5xl tracking-wide md:text-6xl">{t.strategies.title}</h1>
         </div>
         <Link href="/estrategias/nueva" className="btn btn-red">
-          + Crear estrategia
+          {t.strategies.create}
         </Link>
       </header>
 
@@ -56,14 +59,12 @@ export default async function StrategiesPage({
 
       {list && (
         <>
-          <p className="text-sm text-ink/60">
-            {list.total} {list.total === 1 ? "estrategia" : "estrategias"}
-          </p>
+          <p className="text-sm text-ink/60">{t.strategies.count(list.total)}</p>
           {list.items.length === 0 ? (
             <p className="card p-8 text-center text-ink/60">
-              No hay estrategias con esos filtros.{" "}
+              {t.strategies.none}{" "}
               <Link href="/estrategias/nueva" className="text-red underline">
-                ¿Creás la primera?
+                {t.strategies.createFirst}
               </Link>
             </p>
           ) : (
@@ -77,15 +78,13 @@ export default async function StrategiesPage({
             <nav className="flex items-center justify-center gap-3 text-sm">
               {page > 1 && (
                 <Link className="btn btn-ghost text-xs" href={pageHref(page - 1)}>
-                  ← Anterior
+                  {t.strategies.prev}
                 </Link>
               )}
-              <span>
-                Página {page} de {pages}
-              </span>
+              <span>{t.strategies.page(page, pages)}</span>
               {page < pages && (
                 <Link className="btn btn-ghost text-xs" href={pageHref(page + 1)}>
-                  Siguiente →
+                  {t.strategies.next}
                 </Link>
               )}
             </nav>

@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { StrategyEditor } from "@/components/editor/StrategyEditor";
 import { ApiError } from "@/lib/api";
+import { getT } from "@/lib/i18n/server";
 import { getMe, serverApi } from "@/lib/server";
 import type { StrategyDetail } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Editar estrategia" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT()).strategy.editMeta };
+}
 
 export default async function EditStrategyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const me = await getMe();
+  const [me, t] = await Promise.all([getMe(), getT()]);
   if (!me) redirect(`/ingresar?next=/estrategias/${slug}/editar`);
 
   let s: StrategyDetail;
@@ -23,7 +26,7 @@ export default async function EditStrategyPage({ params }: { params: Promise<{ s
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-5xl tracking-wide">EDITAR</h1>
+      <h1 className="font-display text-5xl tracking-wide">{t.strategy.editTitle}</h1>
       <StrategyEditor existing={s} authorName={me.name} />
     </div>
   );

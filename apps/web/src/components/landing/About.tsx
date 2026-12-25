@@ -2,6 +2,7 @@ import { CIVS, MAPS } from "@age-overlay/game-data";
 import { DEFAULT_SPEED } from "@age-overlay/shared";
 import Image from "next/image";
 import { DOWNLOAD_URL, GITHUB_URL } from "@/lib/config";
+import { getT } from "@/lib/i18n/server";
 
 const CORNERS = [
   { left: "0%", top: "0%" },
@@ -10,23 +11,17 @@ const CORNERS = [
   { left: "100%", top: "100%" },
 ];
 
-const STATEMENT = [
-  "AoE2 Overlay te guía paso a paso",
-  "en tu apertura, encima del juego,",
-  "sin tocar el juego ni su memoria.",
-  "Elegí mapa y civilización, dale start",
-  "y seguí el ritmo de los pros",
-];
-
 /** Sección crema: datos del proyecto y tarjeta de presentación con la descarga. */
-export function About({ strategyCount }: { strategyCount: number | null }) {
+export async function About({ strategyCount }: { strategyCount: number | null }) {
+  const t = await getT();
+  const a = t.landing.aboutStats;
   const stats = [
-    { label: "Estrategias", value: strategyCount === null ? "—" : String(strategyCount) },
-    { label: "Civilizaciones", value: String(CIVS.length) },
-    { label: "Mapas", value: String(MAPS.length) },
-    { label: "Velocidad del reloj", value: `${DEFAULT_SPEED}×` },
-    { label: "Código (MIT)", value: "Abierto" },
-    { label: "Precio", value: "Gratis" },
+    { label: a.strategies, value: strategyCount === null ? "—" : String(strategyCount) },
+    { label: a.civs, value: String(CIVS.length) },
+    { label: a.maps, value: String(MAPS.length) },
+    { label: a.speed, value: `${DEFAULT_SPEED}×` },
+    { label: a.code, value: a.codeValue },
+    { label: a.price, value: a.priceValue },
   ];
 
   return (
@@ -36,7 +31,7 @@ export function About({ strategyCount }: { strategyCount: number | null }) {
 
       <div className="biodata">
         <span className="side-label left" style={{ top: "50%" }}>
-          El proyecto
+          {t.landing.project}
         </span>
         <span className="side-label right" style={{ top: "50%" }}>
           03 / 05
@@ -46,7 +41,7 @@ export function About({ strategyCount }: { strategyCount: number | null }) {
           <Image
             className="crest"
             src="/logo.svg"
-            alt="Logo de AoE2 Overlay"
+            alt={t.landing.logoAlt}
             width={232}
             height={232}
           />
@@ -69,7 +64,7 @@ export function About({ strategyCount }: { strategyCount: number | null }) {
           AoE2 Overlay
         </span>
         <span className="side-label right" style={{ top: "40%" }}>
-          Descarga
+          {t.landing.downloadLabel}
         </span>
         <div className="intro-card">
           {CORNERS.map((c, i) => (
@@ -77,20 +72,17 @@ export function About({ strategyCount }: { strategyCount: number | null }) {
           ))}
           <Image className="intro-icon" src="/logo.svg" alt="" width={118} height={118} />
           <p className="statement">
-            {STATEMENT.map((line) => (
+            {t.landing.statement.map((line) => (
               <span key={line}>{line}</span>
             ))}
           </p>
-          <p className="intro-text">
-            Gratis y de código abierto. Las estrategias las crea y las vota la comunidad, y podés
-            auditar cada línea del código en GitHub.
-          </p>
+          <p className="intro-text">{t.landing.introText}</p>
           <div className="flex flex-wrap justify-center gap-3">
             <a className="btn btn-gold" href={DOWNLOAD_URL}>
-              ⬇ Descargar para Windows
+              {t.landing.downloadWindows}
             </a>
             <a className="btn btn-ghost" href={GITHUB_URL} target="_blank" rel="noreferrer">
-              Ver el código
+              {t.landing.seeCode}
             </a>
           </div>
         </div>

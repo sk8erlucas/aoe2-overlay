@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "./LangProvider";
 
 /** "Eliminar mi cuenta": pide la contraseña y borra la cuenta en la API. */
 export function DeleteAccount() {
+  const t = useT();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!window.confirm("¿Seguro? Tu cuenta se borra para siempre.")) return;
+    if (!window.confirm(t.deleteAccount.confirm)) return;
     setBusy(true);
     setError(null);
     try {
@@ -24,8 +26,8 @@ export function DeleteAccount() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 400
-          ? "La contraseña no es correcta."
-          : "No se pudo eliminar la cuenta. Probá de nuevo en un rato.",
+          ? t.deleteAccount.wrongPassword
+          : t.deleteAccount.failed,
       );
       setBusy(false);
     }
@@ -33,16 +35,11 @@ export function DeleteAccount() {
 
   return (
     <details className="card p-5 text-sm">
-      <summary className="label cursor-pointer text-red">Eliminar mi cuenta</summary>
+      <summary className="label cursor-pointer text-red">{t.deleteAccount.title}</summary>
       <form className="mt-4 space-y-3" onSubmit={onSubmit}>
-        <p className="text-ink/70">
-          Se borran tu cuenta, tus votos y tus favoritas. Las estrategias que publicaste quedan en
-          el catálogo sin autor.
-        </p>
+        <p className="text-ink/70">{t.deleteAccount.explain}</p>
         <label className="block space-y-1">
-          <span className="text-ink/70">
-            Confirmá con tu contraseña (si entraste con Discord, dejalo vacío)
-          </span>
+          <span className="text-ink/70">{t.deleteAccount.passwordLabel}</span>
           <input
             className="w-full rounded border border-ink/20 bg-white px-3 py-2"
             type="password"
@@ -57,7 +54,7 @@ export function DeleteAccount() {
           </p>
         )}
         <button className="btn btn-red text-xs" type="submit" disabled={busy}>
-          {busy ? "Eliminando…" : "Eliminar mi cuenta"}
+          {busy ? t.deleteAccount.deleting : t.deleteAccount.title}
         </button>
       </form>
     </details>
