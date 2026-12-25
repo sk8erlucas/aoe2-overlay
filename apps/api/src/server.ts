@@ -2,6 +2,7 @@ import { buildApp } from "./app";
 import { createAuth } from "./auth";
 import { createDb } from "./db/client";
 import { loadEnv } from "./env";
+import { createVisits } from "./lib/visits";
 
 const env = loadEnv();
 const { db, close } = createDb(env);
@@ -18,7 +19,18 @@ const app = await buildApp({
   },
 });
 
+// Cada hora: borra las marcas de visitas de días pasados (ver src/lib/visits.ts).
+const visits = createVisits(db);
+const sweep = () =>
+  visits
+    .deleteStale()
+    .catch((e: unknown) => app.log.error(e, "no se pudieron borrar las visitas viejas"));
+void sweep();
+const sweeper = setInterval(sweep, 60 * 60_000);
+sweeper.unref();
+
 const shutdown = async () => {
+  clearInterval(sweeper);
   await app.close();
   await close();
   process.exit(0);

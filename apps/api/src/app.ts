@@ -16,9 +16,12 @@ import { discordEnabled, type Auth } from "./auth";
 import type { Database } from "./db/client";
 import type { Env } from "./env";
 import { HttpError, sessionHelpers } from "./lib/session";
+import { createReleases, createStats } from "./lib/stats";
+import { createVisits } from "./lib/visits";
 import { miscRoutes } from "./routes/misc";
 import { overlayRoutes } from "./routes/overlay";
 import { reportRoutes } from "./routes/reports";
+import { statsRoutes } from "./routes/stats";
 import { socialRoutes } from "./routes/social";
 import { strategyRoutes } from "./routes/strategies";
 import { suggestionRoutes } from "./routes/suggestions";
@@ -42,6 +45,8 @@ export interface AppDeps {
   logger?: FastifyServerOptions["logger"];
   /** Desactivar en tests. */
   rateLimit?: boolean;
+  /** Descargas de cada versión (GitHub). Los tests pasan una propia, sin red. */
+  releases?: ReturnType<typeof createReleases>;
 }
 
 export async function buildApp({
@@ -50,10 +55,14 @@ export async function buildApp({
   env,
   logger = false,
   rateLimit: limit = true,
+  releases = createReleases(),
 }: AppDeps) {
   const app = Fastify({
     logger,
-    trustProxy: true,
+    // Solo Traefik (Dokploy) está delante: la IP del cliente es la última que agregó él.
+    // Con `true` valdría la primera de X-Forwarded-For, que cualquiera puede inventar para
+    // esquivar el límite de pedidos o inflar las estadísticas.
+    trustProxy: (_address: string, hop: number) => hop === 0,
     // Las estrategias pueden ser largas, pero no más de 512 KB.
     bodyLimit: 512 * 1024,
   }).withTypeProvider<ZodTypeProvider>();
@@ -141,7 +150,22 @@ export async function buildApp({
   await app.register(socialRoutes, { prefix: "/api", db, session });
   await app.register(suggestionRoutes, { prefix: "/api", db });
   await app.register(reportRoutes, { prefix: "/api", db, session });
-  await app.register(overlayRoutes, { prefix: "/api", db });
+  const visits = createVisits(db);
+  await app.register(overlayRoutes, {
+    prefix: "/api",
+    db,
+    visits,
+    overlayOrigins: OVERLAY_ORIGINS,
+  });
+  await app.register(statsRoutes, {
+    prefix: "/api",
+    db,
+    visits,
+    stats: createStats(db),
+    releases,
+    webOrigins: env.CORS_ORIGINS,
+    overlayOrigins: OVERLAY_ORIGINS,
+  });
 
   return app;
 }

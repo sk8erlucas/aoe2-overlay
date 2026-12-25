@@ -41,7 +41,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           # Sube latest.json al release: el overlay instalado lo lee para actualizarse.
-          includeUpdaterJson: true
+          uploadUpdaterJson: true
           projectPath: apps/overlay
           tagName: ${{ github.ref_name }}
           releaseName: "AoE2 Overlay ${{ github.ref_name }}"

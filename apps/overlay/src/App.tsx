@@ -44,6 +44,7 @@ import {
   loadCache,
   API_URL,
   mergeStrategies,
+  reportPlay,
   syncStrategies,
   type RemoteItem,
   SYNC_INTERVAL_MS,
@@ -219,7 +220,7 @@ function Overlay({ initialSettings }: { initialSettings: Settings }) {
     void refreshFavorites();
     setSyncStatus({ state: "syncing" });
     try {
-      const next = await syncStrategies(API_URL, cacheRef.current);
+      const next = await syncStrategies(API_URL, cacheRef.current, fetch, __APP_VERSION__);
       cacheRef.current = next;
       setCache(next);
       setSyncStatus({ state: "ok", syncedAt: next.syncedAt, count: next.items.length });
@@ -416,6 +417,7 @@ function Overlay({ initialSettings }: { initialSettings: Settings }) {
         playing.current = strategyId
           ? { matchId: match.matchId, slug: strategyId, done: false }
           : null;
+        if (strategyId) reportPlay(API_URL, strategyId);
         if (s.detect.autoStart && strategyId) {
           const t = performance.now();
           setClockState(
@@ -451,7 +453,8 @@ function Overlay({ initialSettings }: { initialSettings: Settings }) {
     };
   }, [settings.detect.profileId, updateSettings]);
 
-  const play = () => {
+  const play = (strategyId = settings.selection.strategyId) => {
+    if (strategyId) reportPlay(API_URL, strategyId);
     setClockState(clock.reset());
     setMode("game");
   };

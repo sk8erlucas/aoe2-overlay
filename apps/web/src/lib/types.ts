@@ -73,3 +73,36 @@ export interface Report {
   resolvedAt: string | null;
   strategy: { id: string; slug: string; name: string; visibility: string };
 }
+
+/** Una estrategia de los rankings de /estadisticas. */
+export interface TopStrategy {
+  slug: string;
+  name: string;
+  civilization: string;
+  count: number;
+}
+
+type StatPoint = { day: string; values: number[] };
+type StatEntry = { key: string; count: number };
+
+/** Respuesta de GET /api/stats (solo totales). */
+export interface SiteStats {
+  since: string | null;
+  from: string;
+  today: string;
+  totals: Record<"visitors" | "views" | "strategyViews" | "overlays" | "plays", number>;
+  traffic: StatPoint[];
+  overlays: StatPoint[];
+  plays: StatPoint[];
+  sections: StatEntry[];
+  devices: StatEntry[];
+  languages: StatEntry[];
+  versions: StatEntry[];
+  topViewed: TopStrategy[];
+  topPlayed: TopStrategy[];
+  results: { games: number; wins: number; daily: StatPoint[] };
+  accounts: { total: number; weekly: StatPoint[] };
+  strategies: { public: number; weekly: StatPoint[] };
+  /** null si GitHub no respondió. */
+  releases: { version: string; publishedAt: string; downloads: number }[] | null;
+}

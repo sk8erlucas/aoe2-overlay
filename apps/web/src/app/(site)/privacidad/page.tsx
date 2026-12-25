@@ -22,6 +22,16 @@ const SECTIONS: [string, React.ReactNode][] = [
       <li>
         Registros técnicos del servidor, que pueden incluir la IP, para detectar errores y abusos.
       </li>
+      <li>
+        Para las{" "}
+        <a className="underline" href="/estadisticas">
+          estadísticas públicas
+        </a>
+        : totales por día (páginas vistas, visitantes, overlays abiertos, estrategias vistas y
+        jugadas). Para contar cada visitante una vez por día se guarda un hash de la IP y el
+        navegador con una clave al azar que solo está en memoria y cambia cada día; esas marcas se
+        borran al terminar el día y no permiten saber quién fue.
+      </li>
     </ul>,
   ],
   [
@@ -30,12 +40,12 @@ const SECTIONS: [string, React.ReactNode][] = [
   ],
   [
     "Para qué los usamos",
-    "Solo para que funcionen la cuenta, las estrategias y la moderación. No vendemos ni compartimos tus datos, no mostramos publicidad y no usamos herramientas de analítica ni rastreo.",
+    "Solo para que funcionen la cuenta, las estrategias y la moderación. No vendemos ni compartimos tus datos, no mostramos publicidad y no usamos servicios de analítica de terceros ni rastreo: las estadísticas son propias y solo guardan totales.",
   ],
   ["Cookies", "La web usa únicamente las cookies necesarias para mantener tu sesión iniciada."],
   [
     "El overlay de escritorio",
-    "No se inyecta en el juego ni lee su memoria. Se conecta a nuestra API para bajar estrategias y, si iniciás sesión, para sincronizar tus favoritas. También consulta GitHub para saber si hay una versión nueva. Si activás la detección automática, consulta tu historial público de partidas en AoE2 Companion (aoe2companion.com) con tu id de perfil; esa consulta va directo desde tu PC a ellos. Tus ajustes, la caché de estrategias y la sesión se guardan en tu PC.",
+    "No se inyecta en el juego ni lee su memoria. Se conecta a nuestra API para bajar estrategias (con su número de versión) y, si iniciás sesión, para sincronizar tus favoritas. Al tocar «Jugar» avisa qué estrategia elegiste, para las estadísticas; no manda nada de tu cuenta ni de la partida. También consulta GitHub para saber si hay una versión nueva. Si activás la detección automática, consulta tu historial público de partidas en AoE2 Companion (aoe2companion.com) con tu id de perfil; esa consulta va directo desde tu PC a ellos. Tus ajustes, la caché de estrategias y la sesión se guardan en tu PC.",
   ],
   [
     "Tus derechos",
@@ -64,7 +74,7 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <header className="space-y-2">
-        <p className="label text-xs text-red">Última actualización: noviembre de 2026</p>
+        <p className="label text-xs text-red">Última actualización: diciembre de 2026</p>
         <h1 className="font-display text-5xl tracking-wide uppercase">Privacidad</h1>
         <p className="text-ink/70">
           AoE2 Overlay es un proyecto gratuito y open source. Guardamos lo mínimo para que funcione.

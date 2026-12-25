@@ -83,11 +83,14 @@ export async function syncStrategies(
   apiUrl: string,
   cache: StrategyCache | null,
   fetchImpl: typeof fetch = fetch,
+  /** Versión del overlay: la API la suma a las estadísticas públicas (solo el total). */
+  version?: string,
 ): Promise<StrategyCache> {
   const base = normalizeApiUrl(apiUrl);
   // Si cambió la URL de la API, la caché vieja no sirve para el ETag.
   const sameApi = cache?.apiUrl === base;
-  const res = await fetchImpl(`${base}/api/overlay/strategies`, {
+  const query = version ? `?v=${encodeURIComponent(version)}` : "";
+  const res = await fetchImpl(`${base}/api/overlay/strategies${query}`, {
     headers: sameApi && cache?.etag ? { "if-none-match": cache.etag } : {},
     signal: AbortSignal.timeout(15_000),
   });
@@ -132,4 +135,17 @@ export function mergeStrategies(remote: RemoteItem[] | undefined): LoadedStrateg
     });
   }
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
+
+/**
+ * Avisa que se empezó a jugar una estrategia, para las estadísticas públicas (las más
+ * jugadas). Solo manda el slug. Nadie lo espera y nada depende de que llegue.
+ */
+export function reportPlay(apiUrl: string, slug: string, fetchImpl: typeof fetch = fetch): void {
+  fetchImpl(`${normalizeApiUrl(apiUrl)}/api/overlay/played`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ slug }),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => {});
 }

@@ -96,7 +96,8 @@ interface Props {
   syncStatus: SyncStatus;
   selection: Selection;
   onChange: (selection: Selection) => void;
-  onPlay: () => void;
+  /** Empieza a jugar; con id, esa estrategia (la selección todavía no se actualizó). */
+  onPlay: (strategyId?: string) => void;
   /** Estado de la detección automática (null si está apagada). */
   detectLine?: string | null;
 }
@@ -296,7 +297,7 @@ export function SetupView({
                 title={t("setup.playThis", { name: s.name })}
                 onClick={() => {
                   onChange({ ...selection, strategyId: s.id });
-                  onPlay();
+                  onPlay(s.id);
                 }}
               >
                 ▶
@@ -309,7 +310,7 @@ export function SetupView({
 
       {chosen?.description && <p className="description">{chosen.description}</p>}
 
-      <button className="primary play" disabled={!chosen} onClick={onPlay}>
+      <button className="primary play" disabled={!chosen} onClick={() => onPlay()}>
         {chosen ? t("setup.playNamed", { name: chosen.name }) : t("setup.play")}
       </button>
     </div>
