@@ -57,13 +57,23 @@ export function StepTimeline({
             )}
             <span className="absolute top-3 -left-[31px] h-3 w-3 rounded-full border-2 border-red bg-cream" />
             <div className="card p-4">
-              <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              {/* Primero lo que hay que hacer; los números, abajo y sin los que están en cero. */}
+              <div className="flex items-baseline gap-3">
                 <span
-                  className="font-display text-xl text-red tabular-nums"
+                  className="w-12 shrink-0 font-display text-xl text-red tabular-nums"
                   title={t.timeline.startsAt}
                 >
                   {formatClock(times[i] ?? 0)}
                 </span>
+                <ul className="space-y-1">
+                  {step.notes.map((n, j) => (
+                    <li key={j} className={j === 0 ? "font-bold" : undefined}>
+                      <Note text={n} lang={lang} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 pl-15 text-sm">
                 <span className="font-bold" title={t.timeline.population}>
                   👥 {populationOf(step)}{" "}
                   <span className="font-normal text-ink/60">
@@ -73,22 +83,15 @@ export function StepTimeline({
                 <span className="flex gap-3 text-ink/70">
                   {RES.map(([key, icon]) => {
                     const v = step.resources[key];
-                    if (key === "builder" && !v) return null;
+                    if (!v) return null;
                     return (
                       <span key={key} title={key}>
-                        {icon} {v ?? 0}
+                        {icon} {v}
                       </span>
                     );
                   })}
                 </span>
               </div>
-              <ul className="list-disc space-y-1 pl-5">
-                {step.notes.map((n, j) => (
-                  <li key={j}>
-                    <Note text={n} lang={lang} />
-                  </li>
-                ))}
-              </ul>
             </div>
           </li>
         );

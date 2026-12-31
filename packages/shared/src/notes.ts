@@ -346,6 +346,16 @@ const TEXT_KEYWORDS: Record<string, string> = {
 /** Frases de varias palabras: se reemplazan antes que las palabras sueltas. */
 const TEXT_PHRASES: ReadonlyArray<[RegExp, string]> = [
   [/\bClick up to\b/g, "Avanzar a"],
+  // Edades y mejoras de dos palabras: sueltas quedaban a medias ("castillo Age", "oro Mining").
+  [/\bDark Age\b/gi, "Alta Edad Media"],
+  [/\bFeudal Age\b/gi, "Edad Feudal"],
+  [/\bCastle Age\b/gi, "Edad de los Castillos"],
+  [/\bImperial Age\b/gi, "Edad Imperial"],
+  [/\bGold Mining\b/g, "minería de oro"],
+  [/\bStone Mining\b/g, "cantería"],
+  [/\bDouble[- ]Bit Axe\b/gi, "hacha de doble filo"],
+  [/\bHorse Collar\b/gi, "collera"],
+  [/\bBow Saw\b/gi, "sierra de arco"],
   // "forward" es la posición adelantada, cerca del rival: "Move 1 from wood to forward".
   [/\b(?:to|on) forward\b/g, "al frente"],
   [/\bstraggler tree\b/gi, "árbol suelto"],

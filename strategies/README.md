@@ -42,6 +42,16 @@ El esquema completo, con validaciones, está en [`packages/shared/src/schema.ts`
 }
 ```
 
+### Cómo escribir los pasos
+
+Un paso es una cosa para hacer, corta: "2 casas + 6 a ovejas", "Campamento maderero + 4 a madera", "5 de bayas a madera". La primera nota es la principal (la web la destaca) y el resto, detalles.
+
+- No digas "entrenar aldeano": se entrenan siempre.
+- Juntá en un paso a los aldeanos que van a lo mismo ("4 a madera", no cuatro pasos de 1).
+- Con 12 a 20 pasos alcanza para llegar a Castillos.
+
+Así llegan también las aperturas que manda AoE2 Replays.
+
 ### Cómo se calcula el tiempo de cada paso
 
 `villager_count` y `time` describen el **final** del paso, igual que en RTS Overlay. "4 a madera" con 10 aldeanos va del aldeano 7 al 10, así que el overlay lo muestra cuando termina el paso anterior (con 6 aldeanos, a los 1:15).
