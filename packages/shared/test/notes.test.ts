@@ -136,6 +136,19 @@ describe("palabras clave de la comunidad", () => {
   });
 });
 
+describe("edades y mejoras de dos palabras", () => {
+  it("se traducen enteras, no una palabra sola", () => {
+    expect(noteToText("Clic en Castle Age")).toBe("Clic en Edad de los Castillos");
+    expect(noteToText("Investiga Gold Mining")).toBe("Investiga minería de oro");
+    expect(noteToText("Investiga Double-Bit Axe")).toBe("Investiga hacha de doble filo");
+  });
+
+  it("los pasos ya escritos en español quedan igual", () => {
+    for (const nota of ["2 casas + 7 a ovejas", "5 de bayas a madera", "Entrenar 4 Jarls, 1 monje"])
+      expect(noteToText(nota)).toBe(nota);
+  });
+});
+
 describe("notas en inglés", () => {
   it("deja el texto original y pone etiquetas en inglés a los íconos", () => {
     expect(
